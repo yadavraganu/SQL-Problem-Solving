@@ -3469,11 +3469,15 @@ Table: Spotify
 | track_name  | varchar |
 | artist      | varchar |
 +-------------+---------+
-id is the primary Key for this table.
+id is the primary key (column with unique values) for this table.
 Each row contains an id, track_name, and artist.
-Write an SQL query to find how many times each artist appeared on the spotify ranking list.
+
+Write a solution to find how many times each artist appeared on the Spotify ranking list.
+
 Return the result table having the artist's name along with the corresponding number of occurrences ordered by occurrence count in descending order. If the occurrences are equal, then it’s ordered by the artist’s name in ascending order.
-The query result format is in the following example​​​​​​.
+
+The result format is in the following example​​​​​.
+
 Example 1:
 
 Input:
@@ -3499,6 +3503,35 @@ Output:
 Explanation: The count of occurrences is listed in descending order under the column name "occurrences". If the number of occurrences is the same, the artist's names are sorted in ascending order.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS SPOTIFY;
+GO
+CREATE TABLE SPOTIFY (
+    ID INT,
+    TRACK_NAME VARCHAR(100),
+    ARTIST VARCHAR(100)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO SPOTIFY VALUES
+(303651, 'Heart Won''t Forget', 'Sia'),
+(1046089, 'Shape of you', 'Ed Sheeran'),
+(33445, 'I''m the one', 'DJ Khalid'),
+(811266, 'Young Dumb & Broke', 'DJ Khalid'),
+(505727, 'Happier', 'Ed Sheeran');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM SPOTIFY ORDER BY ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     ARTIST,
     COUNT(1) AS OCCURRENCES
@@ -3508,7 +3541,86 @@ ORDER BY OCCURRENCES DESC, ARTIST;
 ```
 
 # [2687. Bikes Last Time Used](https://leetcode.com/problems/bikes-last-time-used/)
+```
+Table: Bikes
++-------------+----------+ 
+| Column Name | Type     | 
++-------------+----------+ 
+| ride_id     | int      | 
+| bike_number | int      | 
+| start_time  | datetime |
+| end_time    | datetime |
++-------------+----------+
+ride_id column contains unique values.
+Each row contains a ride information that includes ride_id, bike number, start and end time of the ride.
+It is guaranteed that start_time and end_time are valid datetime values.
+
+Write a solution to find the last time when each bike was used.
+
+Return the result table ordered by the bikes that were most recently used. 
+
+The result format is in the following example.
+
+Example 1:
+
+Input:
+Bikes table:
++---------+-------------+---------------------+---------------------+ 
+| ride_id | bike_number | start_time          | end_time            |  
++---------+-------------+---------------------+---------------------+
+| 1       | W00576      | 2012-03-25 11:30:00 | 2012-03-25 12:40:00 |
+| 2       | W00300      | 2012-03-25 10:30:00 | 2012-03-25 10:50:00 |
+| 3       | W00455      | 2012-03-26 14:30:00 | 2012-03-26 17:40:00 |
+| 4       | W00455      | 2012-03-25 12:30:00 | 2012-03-25 13:40:00 |
+| 5       | W00576      | 2012-03-25 08:10:00 | 2012-03-25 09:10:00 |
+| 6       | W00576      | 2012-03-28 02:30:00 | 2012-03-28 02:50:00 |
++---------+-------------+---------------------+---------------------+ 
+Output:
++-------------+---------------------+ 
+| bike_number | end_time            |  
++-------------+---------------------+
+| W00576      | 2012-03-28 02:50:00 |
+| W00455      | 2012-03-26 17:40:00 |
+| W00300      | 2012-03-25 10:50:00 |
++-------------+---------------------+ 
+Explanation: 
+bike with number W00576 has three rides, out of that, most recent ride is with ride_id 6 which ended on 2012-03-28 02:50:00.
+bike with number W00300 has only 1 ride so we will include end_time in output directly. 
+bike with number W00455 has two rides, out of that, most recent ride is with ride_id 3 which ended on 2012-03-26 17:40:00. 
+Returning output in order by the bike that were most recently used.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS BIKES;
+GO
+CREATE TABLE BIKES (
+    RIDE_ID INT,
+    BIKE_NUMBER VARCHAR(20),
+    START_TIME DATETIME,
+    END_TIME DATETIME
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO BIKES VALUES
+(1, 'W00576', '2012-03-25 11:30:00', '2012-03-25 12:40:00'),
+(2, 'W00300', '2012-03-25 10:30:00', '2012-03-25 10:50:00'),
+(3, 'W00455', '2012-03-26 14:30:00', '2012-03-26 17:40:00'),
+(4, 'W00455', '2012-03-25 12:30:00', '2012-03-25 13:40:00'),
+(5, 'W00576', '2012-03-25 08:10:00', '2012-03-25 09:10:00'),
+(6, 'W00576', '2012-03-28 02:30:00', '2012-03-28 02:50:00');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM BIKES ORDER BY RIDE_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     BIKE_NUMBER,
     MAX(END_TIME) AS END_TIME
@@ -3518,7 +3630,123 @@ ORDER BY END_TIME DESC;
 ```
 
 # [2837. Total Traveled Distance](https://leetcode.com/problems/total-traveled-distance/)
+```
+Table: Users
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| user_id     | int     |
+| name        | varchar |
++-------------+---------+
+user_id is the column with unique values for this table.
+Each row of this table contains user id and name.
+
+Table: Rides
++--------------+------+
+| Column Name  | Type |
++--------------+------+
+| ride_id      | int  |
+| user_id      | int  | 
+| distance     | int  |
++--------------+------+
+ride_id is the column of unique values for this table.
+Each row of this table contains ride id, user id, and traveled distance.
+
+Write a solution to calculate the distance traveled by each user. If there is a user who hasn't completed any rides, then their distance should be considered as 0. Output the user_id, name and total traveled distance.
+
+Return the result table ordered by user_id in ascending order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Users table:
++---------+---------+
+| user_id | name    |
++---------+---------+
+| 17      | Addison |
+| 14      | Ethan   |
+| 4       | Michael |
+| 2       | Avery   |
+| 10      | Eleanor |
++---------+---------+
+Rides table:
++---------+---------+----------+
+| ride_id | user_id | distance |
++---------+---------+----------+
+| 72      | 17      | 160      |
+| 42      | 14      | 161      |
+| 45      | 4       | 59       |
+| 32      | 2       | 197      |
+| 15      | 4       | 357      |
+| 56      | 2       | 196      |
+| 10      | 14      | 25       |
++---------+---------+----------+
+Output: 
++---------+---------+-------------------+
+| user_id | name    | traveled distance |
++---------+---------+-------------------+
+| 2       | Avery   | 393               |
+| 4       | Michael | 416               |
+| 10      | Eleanor | 0                 |
+| 14      | Ethan   | 186               |
+| 17      | Addison | 160               |
++---------+---------+-------------------+
+Explanation: 
+-  User id 2 completed two journeys of 197 and 196, resulting in a combined travel distance of 393.
+-  User id 4 completed two journeys of 59 and 357, resulting in a combined travel distance of 416.
+-  User id 14 completed two journeys of 161 and 25, resulting in a combined travel distance of 186.
+-  User id 16 completed only one journey of 160.
+-  User id 10 did not complete any journeys, thus the total travel distance remains at 0.
+Returning the table orderd by user_id in ascending order.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS RIDES;
+DROP TABLE IF EXISTS USERS;
+GO
+CREATE TABLE USERS (
+    USER_ID INT,
+    NAME VARCHAR(50)
+);
+GO
+CREATE TABLE RIDES (
+    RIDE_ID INT,
+    USER_ID INT,
+    DISTANCE INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO USERS VALUES
+(17, 'Addison'),
+(14, 'Ethan'),
+(4, 'Michael'),
+(2, 'Avery'),
+(10, 'Eleanor');
+GO
+INSERT INTO RIDES VALUES
+(72, 17, 160),
+(42, 14, 161),
+(45, 4, 59),
+(32, 2, 197),
+(15, 4, 357),
+(56, 2, 196),
+(10, 14, 25);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM USERS ORDER BY USER_ID;
+SELECT * FROM RIDES ORDER BY RIDE_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
   U.USER_ID,
   U.NAME,
@@ -3526,11 +3754,8 @@ SELECT
 FROM
   USERS U
   LEFT JOIN RIDES R ON U.USER_ID = R.USER_ID
-GROUP BY
-  U.USER_ID,
-  U.NAME
-ORDER BY
-  U.USER_ID;
+GROUP BY U.USER_ID,U.NAME
+ORDER BY U.USER_ID;
 ```
 
 # [2853. Highest Salaries Difference](https://leetcode.com/problems/highest-salaries-difference/)
