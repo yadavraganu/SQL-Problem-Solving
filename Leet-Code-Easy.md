@@ -3417,7 +3417,96 @@ ORDER BY
 ```
 
 # [2480. Form a Chemical Bond](https://leetcode.com/problems/form-a-chemical-bond/)
+```
+Table: Elements
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| symbol      | varchar |
+| type        | enum    |
+| electrons   | int     |
++-------------+---------+
+symbol is the primary key (column with unique values) for this table.
+Each row of this table contains information of one element.
+type is an ENUM (category) of type ('Metal', 'Nonmetal', 'Noble')
+ - If type is Noble, electrons is 0.
+ - If type is Metal, electrons is the number of electrons that one atom of this element can give.
+ - If type is Nonmetal, electrons is the number of electrons that one atom of this element needs.
+
+Two elements can form a bond if one of them is 'Metal' and the other is 'Nonmetal'.
+
+Write a solution to find all the pairs of elements that can form a bond.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Elements table:
++--------+----------+-----------+
+| symbol | type     | electrons |
++--------+----------+-----------+
+| He     | Noble    | 0         |
+| Na     | Metal    | 1         |
+| Ca     | Metal    | 2         |
+| La     | Metal    | 3         |
+| Cl     | Nonmetal | 1         |
+| O      | Nonmetal | 2         |
+| N      | Nonmetal | 3         |
++--------+----------+-----------+
+Output: 
++-------+----------+
+| metal | nonmetal |
++-------+----------+
+| La    | Cl       |
+| Ca    | Cl       |
+| Na    | Cl       |
+| La    | O        |
+| Ca    | O        |
+| Na    | O        |
+| La    | N        |
+| Ca    | N        |
+| Na    | N        |
++-------+----------+
+Explanation: 
+Metal elements are La, Ca, and Na.
+Nonmeal elements are Cl, O, and N.
+Each Metal element pairs with a Nonmetal element in the output table.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS ELEMENTS;
+GO
+CREATE TABLE ELEMENTS (
+    SYMBOL VARCHAR(10),
+    TYPE VARCHAR(20),
+    ELECTRONS INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO ELEMENTS VALUES
+('He', 'Noble', 0),
+('Na', 'Metal', 1),
+('Ca', 'Metal', 2),
+('La', 'Metal', 3),
+('Cl', 'Nonmetal', 1),
+('O', 'Nonmetal', 2),
+('N', 'Nonmetal', 3);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM ELEMENTS;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     A.SYMBOL AS METAL,
     B.SYMBOL AS NONMETAL
@@ -3430,7 +3519,83 @@ WHERE
 ```
 
 # [2504. Concatenate the Name and the Profession](https://leetcode.com/problems/concatenate-the-name-and-the-profession/)
+```
+Table: Person
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| person_id   | int     |
+| name        | varchar |
+| profession  | ENUM    |
++-------------+---------+
+person_id is the primary key (column with a unique value) for this table.
+Each row in this table contains a person's ID, name, and profession.
+The profession column in an enum of the type ('Doctor', 'Singer', 'Actor', 'Player', 'Engineer', or 'Lawyer')
+
+Write a solution to report each person's name followed by the first letter of their profession enclosed in parentheses.
+
+Return the result table ordered by person_id in descending order.
+
+The result format is shown in the following example.
+
+Example 1:
+
+Input: 
+Person table:
++-----------+-------+------------+
+| person_id | name  | profession |
++-----------+-------+------------+
+| 1         | Alex  | Singer     |
+| 3         | Alice | Actor      |
+| 2         | Bob   | Player     |
+| 4         | Messi | Doctor     |
+| 6         | Tyson | Engineer   |
+| 5         | Meir  | Lawyer     |
++-----------+-------+------------+
+Output: 
++-----------+----------+
+| person_id | name     |
++-----------+----------+
+| 6         | Tyson(E) |
+| 5         | Meir(L)  |
+| 4         | Messi(D) |
+| 3         | Alice(A) |
+| 2         | Bob(P)   |
+| 1         | Alex(S)  |
++-----------+----------+
+Explanation: Note that there should not be any white space between the name and the first letter of the profession.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS PERSON;
+GO
+CREATE TABLE PERSON (
+    PERSON_ID INT,
+    NAME VARCHAR(50),
+    PROFESSION VARCHAR(50)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PERSON VALUES
+(1, 'Alex', 'Singer'),
+(3, 'Alice', 'Actor'),
+(2, 'Bob', 'Player'),
+(4, 'Messi', 'Doctor'),
+(6, 'Tyson', 'Engineer'),
+(5, 'Meir', 'Lawyer');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PERSON ORDER BY PERSON_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     PERSON_ID,
     CONCAT(NAME, '(', SUBSTRING(PROFESSION, 1, 1), ')') AS NAME
@@ -3441,7 +3606,101 @@ ORDER BY
 ```
 
 # [2668. Find Latest Salaries](https://leetcode.com/problems/find-latest-salaries/)
+```
+Table: Salary
++---------------+---------+ 
+| Column Name   | Type    | 
++---------------+---------+ 
+| emp_id        | int     | 
+| firstname     | varchar |
+| lastname      | varchar |
+| salary        | varchar |
+| department_id | varchar |
++---------------+---------+
+(emp_id, salary) is the primary key (combination of columns with unique values) for this table.
+Each row contains employees details and their yearly salaries, however, some of the records are old and contain outdated salary information. 
+
+Write a solution to find the current salary of each employee assuming that salaries increase each year. Output their emp_id, firstname, lastname, salary, and department_id.
+
+Return the result table ordered by emp_id in ascending order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input:
+Salary table:
++--------+-----------+----------+--------+---------------+
+| emp_id | firstname | lastname | salary | department_id |
++--------+-----------+----------+--------+---------------+ 
+| 1      | Todd      | Wilson   | 110000 | D1006         |
+| 1      | Todd      | Wilson   | 106119 | D1006         | 
+| 2      | Justin    | Simon    | 128922 | D1005         | 
+| 2      | Justin    | Simon    | 130000 | D1005         | 
+| 3      | Kelly     | Rosario  | 42689  | D1002         | 
+| 4      | Patricia  | Powell   | 162825 | D1004         |
+| 4      | Patricia  | Powell   | 170000 | D1004         |
+| 5      | Sherry    | Golden   | 44101  | D1002         | 
+| 6      | Natasha   | Swanson  | 79632  | D1005         | 
+| 6      | Natasha   | Swanson  | 90000  | D1005         |
++--------+-----------+----------+--------+---------------+
+Output:
++--------+-----------+----------+--------+---------------+
+| emp_id | firstname | lastname | salary | department_id |
++--------+-----------+----------+--------+---------------+ 
+| 1      | Todd      | Wilson   | 110000 | D1006         |
+| 2      | Justin    | Simon    | 130000 | D1005         | 
+| 3      | Kelly     | Rosario  | 42689  | D1002         | 
+| 4      | Patricia  | Powell   | 170000 | D1004         |
+| 5      | Sherry    | Golden   | 44101  | D1002         | 
+| 6      | Natasha   | Swanson  | 90000  | D1005         |
++--------+-----------+----------+--------+---------------+
+
+Explanation:
+- emp_id 1 has two records with a salary of 110000, 106119 out of these 110000 is an updated salary (Assuming salary is increasing each year)
+- emp_id 2 has two records with a salary of 128922, 130000 out of these 130000 is an updated salary.
+- emp_id 3 has only one salary record so that is already an updated salary.
+- emp_id 4 has two records with a salary of 162825, 170000 out of these 170000 is an updated salary.
+- emp_id 5 has only one salary record so that is already an updated salary.
+- emp_id 6 has two records with a salary of 79632, 90000 out of these 90000 is an updated salary.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS SALARY;
+GO
+CREATE TABLE SALARY (
+    EMP_ID INT,
+    FIRSTNAME VARCHAR(50),
+    LASTNAME VARCHAR(50),
+    SALARY INT,
+    DEPARTMENT_ID VARCHAR(10)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO SALARY VALUES
+(1, 'Todd', 'Wilson', 110000, 'D1006'),
+(1, 'Todd', 'Wilson', 106119, 'D1006'),
+(2, 'Justin', 'Simon', 128922, 'D1005'),
+(2, 'Justin', 'Simon', 130000, 'D1005'),
+(3, 'Kelly', 'Rosario', 42689, 'D1002'),
+(4, 'Patricia', 'Powell', 162825, 'D1004'),
+(4, 'Patricia', 'Powell', 170000, 'D1004'),
+(5, 'Sherry', 'Golden', 44101, 'D1002'),
+(6, 'Natasha', 'Swanson', 79632, 'D1005'),
+(6, 'Natasha', 'Swanson', 90000, 'D1005');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM SALARY ORDER BY EMP_ID, SALARY;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     EMP_ID,
     FIRSTNAME,
