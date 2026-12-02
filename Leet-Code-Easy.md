@@ -3378,7 +3378,73 @@ ORDER BY
 ```
 
 # [2339. All the Matches of the League](https://leetcode.com/problems/all-the-matches-of-the-league/)
+```
+Table: Teams
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| team_name   | varchar |
++-------------+---------+
+team_name is the column with unique values of this table.
+Each row of this table shows the name of a team.
+
+Write a solution to report all the possible matches of the league. Note that every two teams play two matches with each other,  
+with one team being the home_team once and the other time being the away_team.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Teams table:
++-------------+
+| team_name   |
++-------------+
+| Leetcode FC |
+| Ahly SC     |
+| Real Madrid |
++-------------+
+Output: 
++-------------+-------------+
+| home_team   | away_team   |
++-------------+-------------+
+| Real Madrid | Leetcode FC |
+| Real Madrid | Ahly SC     |
+| Leetcode FC | Real Madrid |
+| Leetcode FC | Ahly SC     |
+| Ahly SC     | Real Madrid |
+| Ahly SC     | Leetcode FC |
++-------------+-------------+
+Explanation: All the matches of the league are shown in the table.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS TEAMS;
+GO
+CREATE TABLE TEAMS (
+    TEAM_NAME VARCHAR(100)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO TEAMS VALUES
+('Leetcode FC'),
+('Ahly SC'),
+('Real Madrid');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM TEAMS;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     T1.TEAM_NAME AS HOME_TEAM,
     T2.TEAM_NAME AS AWAY_TEAM
@@ -3391,7 +3457,88 @@ WHERE
 ```
 
 # [2356. Number of Unique Subjects Taught by Each Teacher](https://leetcode.com/problems/number-of-unique-subjects-taught-by-each-teacher/)
+```
+Table: Teacher
++-------------+------+
+| Column Name | Type |
++-------------+------+
+| teacher_id  | int  |
+| subject_id  | int  |
+| dept_id     | int  |
++-------------+------+
+(subject_id, dept_id) is the primary key (combinations of columns with unique values) of this table.
+Each row in this table indicates that the teacher with teacher_id teaches the subject subject_id in the department dept_id.
+
+Write a solution to calculate the number of unique subjects each teacher teaches in the university.
+
+Return the result table in any order.
+
+The result format is shown in the following example.
+
+Example 1:
+
+Input: 
+Teacher table:
++------------+------------+---------+
+| teacher_id | subject_id | dept_id |
++------------+------------+---------+
+| 1          | 2          | 3       |
+| 1          | 2          | 4       |
+| 1          | 3          | 3       |
+| 2          | 1          | 1       |
+| 2          | 2          | 1       |
+| 2          | 3          | 1       |
+| 2          | 4          | 1       |
++------------+------------+---------+
+Output:  
++------------+-----+
+| teacher_id | cnt |
++------------+-----+
+| 1          | 2   |
+| 2          | 4   |
++------------+-----+
+Explanation: 
+Teacher 1:
+  - They teach subject 2 in departments 3 and 4.
+  - They teach subject 3 in department 3.
+Teacher 2:
+  - They teach subject 1 in department 1.
+  - They teach subject 2 in department 1.
+  - They teach subject 3 in department 1.
+  - They teach subject 4 in department 1.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS TEACHER;
+GO
+CREATE TABLE TEACHER (
+    TEACHER_ID INT,
+    SUBJECT_ID INT,
+    DEPT_ID INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO TEACHER VALUES
+(1, 2, 3),
+(1, 2, 4),
+(1, 3, 3),
+(2, 1, 1),
+(2, 2, 1),
+(2, 3, 1),
+(2, 4, 1);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM TEACHER ORDER BY TEACHER_ID, SUBJECT_ID, DEPT_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     TEACHER_ID,
     COUNT(DISTINCT SUBJECT_ID) AS CNT
@@ -3402,7 +3549,88 @@ GROUP BY
 ```
 
 # [2377. Sort the Olympic Table](https://leetcode.com/problems/sort-the-olympic-table/)
+```
+Table: Olympic
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| country       | varchar |
+| gold_medals   | int     |
+| silver_medals | int     |
+| bronze_medals | int     |
++---------------+---------+
+In SQL, country is the primary key for this table.
+Each row in this table shows a country name and the number of gold, silver, and bronze medals it won in the Olympic games.
+
+The Olympic table is sorted according to the following rules:
+
+- The country with more gold medals comes first.
+- If there is a tie in the gold medals, the country with more silver medals comes first.
+- If there is a tie in the silver medals, the country with more bronze medals comes first.
+- If there is a tie in the bronze medals, the countries with the tie are sorted in ascending order lexicographically.
+
+Write a solution to sort the Olympic table.
+
+The result format is shown in the following example.
+
+Example 1:
+
+Input: 
+Olympic table:
++-------------+-------------+---------------+---------------+
+| country     | gold_medals | silver_medals | bronze_medals |
++-------------+-------------+---------------+---------------+
+| China       | 10          | 10            | 20            |
+| South Sudan | 0           | 0             | 1             |
+| USA         | 10          | 10            | 20            |
+| Israel      | 2           | 2             | 3             |
+| Egypt       | 2           | 2             | 2             |
++-------------+-------------+---------------+---------------+
+Output: 
++-------------+-------------+---------------+---------------+
+| country     | gold_medals | silver_medals | bronze_medals |
++-------------+-------------+---------------+---------------+
+| China       | 10          | 10            | 20            |
+| USA         | 10          | 10            | 20            |
+| Israel      | 2           | 2             | 3             |
+| Egypt       | 2           | 2             | 2             |
+| South Sudan | 0           | 0             | 1             |
++-------------+-------------+---------------+---------------+
+Explanation: 
+- The tie between China and USA is broken by their lexicographical names. Since "China" is lexicographically smaller than "USA", it comes first.
+- Israel comes before Egypt because it has more bronze medals.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS OLYMPIC;
+GO
+CREATE TABLE OLYMPIC (
+    COUNTRY VARCHAR(50),
+    GOLD_MEDALS INT,
+    SILVER_MEDALS INT,
+    BRONZE_MEDALS INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO OLYMPIC VALUES
+('China', 10, 10, 20),
+('South Sudan', 0, 0, 1),
+('USA', 10, 10, 20),
+('Israel', 2, 2, 3),
+('Egypt', 2, 2, 2);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM OLYMPIC;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
   COUNTRY,
   GOLD_MEDALS,
