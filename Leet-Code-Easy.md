@@ -3176,6 +3176,44 @@ The name of employee 1 is missing.
 The salary of employee 2 is missing.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS SALARIES;
+DROP TABLE IF EXISTS EMPLOYEES;
+GO
+CREATE TABLE EMPLOYEES (
+    EMPLOYEE_ID INT,
+    NAME VARCHAR(50)
+);
+GO
+CREATE TABLE SALARIES (
+    EMPLOYEE_ID INT,
+    SALARY INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO EMPLOYEES VALUES
+(2, 'Crew'),
+(4, 'Haven'),
+(5, 'Kristian');
+GO
+INSERT INTO SALARIES VALUES
+(5, 76071),
+(1, 22517),
+(4, 63539);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM EMPLOYEES ORDER BY EMPLOYEE_ID;
+SELECT * FROM SALARIES ORDER BY EMPLOYEE_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT EMPLOYEE_ID 
 FROM EMPLOYEES 
 WHERE EMPLOYEE_ID NOT IN(SELECT EMPLOYEE_ID FROM SALARIES) 
@@ -3232,6 +3270,34 @@ In 2015-01-02, the temperature was higher than the previous day (10 -> 25).
 In 2015-01-04, the temperature was higher than the previous day (20 -> 30).
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS WEATHER;
+GO
+CREATE TABLE WEATHER (
+    ID INT,
+    RECORDDATE DATE,
+    TEMPERATURE INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO WEATHER VALUES
+(1, '2015-01-01', 10),
+(2, '2015-01-02', 25),
+(3, '2015-01-03', 20),
+(4, '2015-01-04', 30);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM WEATHER ORDER BY RECORDDATE;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 WITH CTE AS (
   SELECT 
     *, 
@@ -3295,6 +3361,37 @@ Kalel's manager is employee 11, who is still in the company (Joziah).
 Joziah's manager is employee 6, who left the company because there is no row for employee 6 as it was deleted.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS EMPLOYEES;
+GO
+CREATE TABLE EMPLOYEES (
+    EMPLOYEE_ID INT,
+    NAME VARCHAR(50),
+    MANAGER_ID INT NULL,
+    SALARY INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO EMPLOYEES VALUES
+(3, 'Mila', 9, 60301),
+(12, 'Antonella', NULL, 31000),
+(13, 'Emery', NULL, 67084),
+(1, 'Kalel', 11, 21241),
+(9, 'Mikaela', NULL, 50937),
+(11, 'Joziah', 6, 28485);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM EMPLOYEES ORDER BY EMPLOYEE_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT E.EMPLOYEE_ID
 FROM EMPLOYEES E
 LEFT JOIN EMPLOYEES M
