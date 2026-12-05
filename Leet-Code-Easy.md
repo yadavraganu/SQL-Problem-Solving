@@ -3031,7 +3031,87 @@ ORDER BY EMPLOYEE_ID;
 ```
 
 # [1890. The Latest Login in 2020](https://leetcode.com/problems/the-latest-login-in-2020/)
+```
+Table: Logins
++----------------+----------+
+| Column Name    | Type     |
++----------------+----------+
+| user_id        | int      |
+| time_stamp     | datetime |
++----------------+----------+
+(user_id, time_stamp) is the primary key (combination of columns with unique values) for this table.
+Each row contains information about the login time for the user with ID user_id.
+
+Write a solution to report the latest login for all users in the year 2020. Do not include the users who did not login in 2020.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Logins table:
++---------+---------------------+
+| user_id | time_stamp          |
++---------+---------------------+
+| 6       | 2020-06-30 15:06:07 |
+| 6       | 2021-04-21 14:06:06 |
+| 6       | 2019-03-07 00:18:15 |
+| 8       | 2020-02-01 05:10:53 |
+| 8       | 2020-12-30 00:46:50 |
+| 2       | 2020-01-16 02:49:50 |
+| 2       | 2019-08-25 07:59:08 |
+| 14      | 2019-07-14 09:00:00 |
+| 14      | 2021-01-06 11:59:59 |
++---------+---------------------+
+Output: 
++---------+---------------------+
+| user_id | last_stamp          |
++---------+---------------------+
+| 6       | 2020-06-30 15:06:07 |
+| 8       | 2020-12-30 00:46:50 |
+| 2       | 2020-01-16 02:49:50 |
++---------+---------------------+
+Explanation: 
+User 6 logged into their account 3 times but only once in 2020, so we include this login in the result table.
+User 8 logged into their account 2 times in 2020, once in February and once in December. We include only the latest one (December) in the result table.
+User 2 logged into their account 2 times but only once in 2020, so we include this login in the result table.
+User 14 did not login in 2020, so we do not include them in the result table.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS LOGINS;
+GO
+CREATE TABLE LOGINS (
+    USER_ID INT,
+    TIME_STAMP DATETIME
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO LOGINS VALUES
+(6, '2020-06-30 15:06:07'),
+(6, '2021-04-21 14:06:06'),
+(6, '2019-03-07 00:18:15'),
+(8, '2020-02-01 05:10:53'),
+(8, '2020-12-30 00:46:50'),
+(2, '2020-01-16 02:49:50'),
+(2, '2019-08-25 07:59:08'),
+(14, '2019-07-14 09:00:00'),
+(14, '2021-01-06 11:59:59');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM LOGINS ORDER BY USER_ID, TIME_STAMP;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT USER_ID, MAX(TIME_STAMP) LAST_STAMP
 FROM LOGINS
 WHERE YEAR(TIME_STAMP)=2020
@@ -3039,30 +3119,147 @@ GROUP BY USER_ID
 ```
 
 # [1939. Users That Actively Request Confirmation Messages](https://leetcode.com/problems/users-that-actively-request-confirmation-messages/)
+```
+Table: Signups
++----------------+----------+
+| Column Name    | Type     |
++----------------+----------+
+| user_id        | int      |
+| time_stamp     | datetime |
++----------------+----------+
+user_id is the column with unique values for this table.
+Each row contains information about the signup time for the user with ID user_id.
+
+Table: Confirmations
++----------------+----------+
+| Column Name    | Type     |
++----------------+----------+
+| user_id        | int      |
+| time_stamp     | datetime |
+| action         | ENUM     |
++----------------+----------+
+(user_id, time_stamp) is the primary key (combination of columns with unique values) for this table.
+user_id is a foreign key (reference column) to the Signups table.
+action is an ENUM (category) of the type ('confirmed', 'timeout')
+Each row of this table indicates that the user with ID user_id requested a confirmation message at time_stamp and that confirmation message was either confirmed  
+('confirmed') or expired without confirming ('timeout').
+
+Write a solution to find the IDs of the users that requested a confirmation message twice within a 24-hour window. Two messages exactly 24 hours apart are considered  
+to be within the window. The action does not affect the answer, only the request time.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Signups table:
++---------+---------------------+
+| user_id | time_stamp          |
++---------+---------------------+
+| 3       | 2020-03-21 10:16:13 |
+| 7       | 2020-01-04 13:57:59 |
+| 2       | 2020-07-29 23:09:44 |
+| 6       | 2020-12-09 10:39:37 |
++---------+---------------------+
+Confirmations table:
++---------+---------------------+-----------+
+| user_id | time_stamp          | action    |
++---------+---------------------+-----------+
+| 3       | 2021-01-06 03:30:46 | timeout   |
+| 3       | 2021-01-06 03:37:45 | timeout   |
+| 7       | 2021-06-12 11:57:29 | confirmed |
+| 7       | 2021-06-13 11:57:30 | confirmed |
+| 2       | 2021-01-22 00:00:00 | confirmed |
+| 2       | 2021-01-23 00:00:00 | timeout   |
+| 6       | 2021-10-23 14:14:14 | confirmed |
+| 6       | 2021-10-24 14:14:13 | timeout   |
++---------+---------------------+-----------+
+Output: 
++---------+
+| user_id |
++---------+
+| 2       |
+| 3       |
+| 6       |
++---------+
+Explanation: 
+User 2 requested two messages within exactly 24 hours of each other, so we include them.
+User 3 requested two messages within 6 minutes and 59 seconds of each other, so we include them.
+User 6 requested two messages within 23 hours, 59 minutes, and 59 seconds of each other, so we include them.
+User 7 requested two messages within 24 hours and 1 second of each other, so we exclude them from the answer.
+```
 ```sql
-SELECT DISTINCT C1.USER_ID
-    FROM CONFIRMATIONS C1
-    INNER JOIN CONFIRMATIONS C2
-    WHERE C1.USER_ID = C2.USER_ID
-    AND C1.TIME_STAMP < C2.TIME_STAMP
-    AND TIMESTAMPDIFF(SECOND, C1.TIME_STAMP, C2.TIME_STAMP) <= 86400;
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS CONFIRMATIONS;
+DROP TABLE IF EXISTS SIGNUPS;
+GO
+CREATE TABLE SIGNUPS (
+    USER_ID INT,
+    TIME_STAMP DATETIME
+);
+GO
+CREATE TABLE CONFIRMATIONS (
+    USER_ID INT,
+    TIME_STAMP DATETIME,
+    ACTION VARCHAR(20)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO SIGNUPS VALUES
+(3, '2020-03-21 10:16:13'),
+(7, '2020-01-04 13:57:59'),
+(2, '2020-07-29 23:09:44'),
+(6, '2020-12-09 10:39:37');
+GO
+INSERT INTO CONFIRMATIONS VALUES
+(3, '2021-01-06 03:30:46', 'timeout'),
+(3, '2021-01-06 03:37:45', 'timeout'),
+(7, '2021-06-12 11:57:29', 'confirmed'),
+(7, '2021-06-13 11:57:30', 'confirmed'),
+(2, '2021-01-22 00:00:00', 'confirmed'),
+(2, '2021-01-23 00:00:00', 'timeout'),
+(6, '2021-10-23 14:14:14', 'confirmed'),
+(6, '2021-10-24 14:14:13', 'timeout');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM SIGNUPS ORDER BY USER_ID;
+SELECT * FROM CONFIRMATIONS ORDER BY USER_ID, TIME_STAMP;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
+SELECT 
+  DISTINCT C1.USER_ID 
+FROM 
+  CONFIRMATIONS C1 
+  INNER JOIN CONFIRMATIONS C2
+ON 
+  C1.USER_ID = C2.USER_ID 
+  AND C1.TIME_STAMP < C2.TIME_STAMP 
+  AND DATEDIFF(SECOND, C1.TIME_STAMP, C2.TIME_STAMP) <= 86400;
 ---------------
-WITH
+WITH 
   USERTOTIMESTAMPDIFF AS (
-    SELECT USER_ID,
-      TIMESTAMPDIFF(
-        SECOND,
-        TIME_STAMP,
-        LEAD(TIME_STAMP) OVER(
-          PARTITION BY USER_ID
-          ORDER BY TIME_STAMP
-        )
-      ) AS TIMESTAMP_DIFF
-    FROM CONFIRMATIONS
-  )
-SELECT DISTINCT USER_ID
-FROM USERTOTIMESTAMPDIFF
-WHERE TIMESTAMP_DIFF <= 24 * 60 * 60;
+    SELECT 
+      USER_ID, 
+      DATEDIFF(SECOND,TIME_STAMP, LEAD(TIME_STAMP) OVER(PARTITION BY USER_ID ORDER BY TIME_STAMP)) AS TIMESTAMP_DIFF 
+    FROM 
+      CONFIRMATIONS
+  ) 
+SELECT 
+  DISTINCT USER_ID 
+FROM 
+  USERTOTIMESTAMPDIFF 
+WHERE 
+  TIMESTAMP_DIFF <= 24 * 60 * 60;
 ```
 
 # [196. Delete Duplicate Emails](https://leetcode.com/problems/delete-duplicate-emails/)
@@ -3104,6 +3301,32 @@ Output:
 Explanation: john@example.com is repeated two times. We keep the row with the smallest Id = 1.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS PERSON;
+GO
+CREATE TABLE PERSON (
+    ID INT,
+    EMAIL VARCHAR(100)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PERSON VALUES
+(1, 'john@example.com'),
+(2, 'bob@example.com'),
+(3, 'john@example.com');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PERSON ORDER BY ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 DELETE P1 
 FROM PERSON P1, PERSON P2
 WHERE P1.EMAIL = P2.EMAIL 
