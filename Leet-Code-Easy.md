@@ -2900,7 +2900,86 @@ HAVING
 ```
 
 # [1821. Find Customers With Positive Revenue this Year](https://leetcode.com/problems/find-customers-with-positive-revenue-this-year/)
+```
+Table: Customers
++--------------+------+
+| Column Name  | Type |
++--------------+------+
+| customer_id  | int  |
+| year         | int  |
+| revenue      | int  |
++--------------+------+
+(customer_id, year) is the primary key (combination of columns with unique values) for this table.
+This table contains the customer ID and the revenue of customers in different years.
+Note that this revenue can be negative.
+
+Write a solution to report the customers with postive revenue in the year 2021.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Customers table:
++-------------+------+---------+
+| customer_id | year | revenue |
++-------------+------+---------+
+| 1           | 2018 | 50      |
+| 1           | 2021 | 30      |
+| 1           | 2020 | 70      |
+| 2           | 2021 | -50     |
+| 3           | 2018 | 10      |
+| 3           | 2016 | 50      |
+| 4           | 2021 | 20      |
++-------------+------+---------+
+Output: 
++-------------+
+| customer_id |
++-------------+
+| 1           |
+| 4           |
++-------------+
+Explanation: 
+Customer 1 has revenue equal to 30 in the year 2021.
+Customer 2 has revenue equal to -50 in the year 2021.
+Customer 3 has no revenue in the year 2021.
+Customer 4 has revenue equal to 20 in the year 2021.
+Thus only customers 1 and 4 have positive revenue in the year 2021.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS CUSTOMERS;
+GO
+CREATE TABLE CUSTOMERS (
+    CUSTOMER_ID INT,
+    YEAR INT,
+    REVENUE INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO CUSTOMERS VALUES
+(1, 2018, 50),
+(1, 2021, 30),
+(1, 2020, 70),
+(2, 2021, -50),
+(3, 2018, 10),
+(3, 2016, 50),
+(4, 2021, 20);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM CUSTOMERS ORDER BY CUSTOMER_ID, YEAR;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     CUSTOMER_ID
 FROM
@@ -3011,7 +3090,68 @@ WHERE O.CUSTOMERID IS  NULL
 ```
 
 # [1853. Convert Date Format](https://leetcode.com/problems/convert-date-format/)
+```
+Table: Days
++-------------+------+
+| Column Name | Type |
++-------------+------+
+| day         | date |
++-------------+------+
+day is the column with unique values for this table.
+
+Write a solution to convert each date in Days into a string formatted as "day_name, month_name day, year".
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Days table:
++------------+
+| day        |
++------------+
+| 2022-04-12 |
+| 2021-08-09 |
+| 2020-06-26 |
++------------+
+Output: 
++-------------------------+
+| day                     |
++-------------------------+
+| Tuesday, April 12, 2022 |
+| Monday, August 9, 2021  |
+| Friday, June 26, 2020   |
++-------------------------+
+Explanation: Please note that the output is case-sensitive.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS DAYS;
+GO
+CREATE TABLE DAYS (
+    DAY DATE
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO DAYS VALUES
+('2022-04-12'),
+('2021-08-09'),
+('2020-06-26');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM DAYS ORDER BY DAY;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     FORMAT(DAY, 'dddd, MMMM d, yyyy') AS DAY
 FROM
@@ -3019,7 +3159,85 @@ FROM
 ```
 
 # [1873. Calculate Special Bonus](https://leetcode.com/problems/calculate-special-bonus/)
+```
+Table: Employees
+
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| employee_id | int     |
+| name        | varchar |
+| salary      | int     |
++-------------+---------+
+employee_id is the primary key (column with unique values) for this table.
+Each row of this table indicates the employee ID, employee name, and salary.
+ 
+Write a solution to calculate the bonus of each employee. The bonus of an employee is 100% of their salary if the ID of the employee is an odd  
+number and the employee's name does not start with the character 'M'. The bonus of an employee is 0 otherwise.
+
+Return the result table ordered by employee_id.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Employees table:
++-------------+---------+--------+
+| employee_id | name    | salary |
++-------------+---------+--------+
+| 2           | Meir    | 3000   |
+| 3           | Michael | 3800   |
+| 7           | Addilyn | 7400   |
+| 8           | Juan    | 6100   |
+| 9           | Kannon  | 7700   |
++-------------+---------+--------+
+Output: 
++-------------+-------+
+| employee_id | bonus |
++-------------+-------+
+| 2           | 0     |
+| 3           | 0     |
+| 7           | 7400  |
+| 8           | 0     |
+| 9           | 7700  |
++-------------+-------+
+Explanation: 
+The employees with IDs 2 and 8 get 0 bonus because they have an even employee_id.
+The employee with ID 3 gets 0 bonus because their name starts with 'M'.
+The rest of the employees get a 100% bonus.
+```
 ```sql
+SELECT 
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS EMPLOYEES;
+GO
+CREATE TABLE EMPLOYEES (
+    EMPLOYEE_ID INT,
+    NAME VARCHAR(50),
+    SALARY INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO EMPLOYEES VALUES
+(2, 'Meir', 3000),
+(3, 'Michael', 3800),
+(7, 'Addilyn', 7400),
+(8, 'Juan', 6100),
+(9, 'Kannon', 7700);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM EMPLOYEES ORDER BY EMPLOYEE_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT 
     EMPLOYEE_ID, 
     CASE 
