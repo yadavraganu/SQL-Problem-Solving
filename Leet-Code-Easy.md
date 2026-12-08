@@ -2863,7 +2863,118 @@ WHERE STORE3 IS NOT NULL;
 ```
 
 # [1809. Ad-Free Sessions](https://leetcode.com/problems/ad-free-sessions/)
+```
+Table: Playback
++-------------+------+
+| Column Name | Type |
++-------------+------+
+| session_id  | int  |
+| customer_id | int  |
+| start_time  | int  |
+| end_time    | int  |
++-------------+------+
+session_id is the column with unique values for this table.
+customer_id is the ID of the customer watching this session.
+The session runs during the inclusive interval between start_time and end_time.
+It is guaranteed that start_time <= end_time and that two sessions for the same customer do not intersect.
+
+Table: Ads
++-------------+------+
+| Column Name | Type |
++-------------+------+
+| ad_id       | int  |
+| customer_id | int  |
+| timestamp   | int  |
++-------------+------+
+ad_id is the column with unique values for this table.
+customer_id is the ID of the customer viewing this ad.
+timestamp is the moment of time at which the ad was shown.
+
+Write a solution to report all the sessions that did not get shown any ads.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Playback table:
++------------+-------------+------------+----------+
+| session_id | customer_id | start_time | end_time |
++------------+-------------+------------+----------+
+| 1          | 1           | 1          | 5        |
+| 2          | 1           | 15         | 23       |
+| 3          | 2           | 10         | 12       |
+| 4          | 2           | 17         | 28       |
+| 5          | 2           | 2          | 8        |
++------------+-------------+------------+----------+
+Ads table:
++-------+-------------+-----------+
+| ad_id | customer_id | timestamp |
++-------+-------------+-----------+
+| 1     | 1           | 5         |
+| 2     | 2           | 17        |
+| 3     | 2           | 20        |
++-------+-------------+-----------+
+Output: 
++------------+
+| session_id |
++------------+
+| 2          |
+| 3          |
+| 5          |
++------------+
+Explanation: 
+The ad with ID 1 was shown to user 1 at time 5 while they were in session 1.
+The ad with ID 2 was shown to user 2 at time 17 while they were in session 4.
+The ad with ID 3 was shown to user 2 at time 20 while they were in session 4.
+We can see that sessions 1 and 4 had at least one ad. Sessions 2, 3, and 5 did not have any ads, so we return them.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS ADS;
+DROP TABLE IF EXISTS PLAYBACK;
+GO
+CREATE TABLE PLAYBACK (
+    SESSION_ID INT,
+    CUSTOMER_ID INT,
+    START_TIME INT,
+    END_TIME INT
+);
+GO
+CREATE TABLE ADS (
+    AD_ID INT,
+    CUSTOMER_ID INT,
+    TIMESTAMP INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PLAYBACK VALUES
+(1, 1, 1, 5),
+(2, 1, 15, 23),
+(3, 2, 10, 12),
+(4, 2, 17, 28),
+(5, 2, 2, 8);
+GO
+INSERT INTO ADS VALUES
+(1, 1, 5),
+(2, 2, 17),
+(3, 2, 20);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PLAYBACK ORDER BY SESSION_ID;
+SELECT * FROM ADS ORDER BY AD_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT DISTINCT
     P.SESSION_ID
 FROM
@@ -2876,7 +2987,75 @@ WHERE
 ```
 
 # [181. Employees Earning More Than Their Managers](https://leetcode.com/problems/employees-earning-more-than-their-managers/)
+```
+Table: Employee
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| id          | int     |
+| name        | varchar |
+| salary      | int     |
+| managerId   | int     |
++-------------+---------+
+id is the primary key (column with unique values) for this table.
+Each row of this table indicates the ID of an employee, their name, salary, and the ID of their manager.
+ 
+Write a solution to find the employees who earn more than their managers.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Employee table:
++----+-------+--------+-----------+
+| id | name  | salary | managerId |
++----+-------+--------+-----------+
+| 1  | Joe   | 70000  | 3         |
+| 2  | Henry | 80000  | 4         |
+| 3  | Sam   | 60000  | Null      |
+| 4  | Max   | 90000  | Null      |
++----+-------+--------+-----------+
+Output: 
++----------+
+| Employee |
++----------+
+| Joe      |
++----------+
+Explanation: Joe is the only employee who earns more than his manager.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS EMPLOYEE;
+GO
+CREATE TABLE EMPLOYEE (
+    ID INT,
+    NAME VARCHAR(50),
+    SALARY INT,
+    MANAGERID INT NULL
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO EMPLOYEE VALUES
+(1, 'Joe', 70000, 3),
+(2, 'Henry', 80000, 4),
+(3, 'Sam', 60000, NULL),
+(4, 'Max', 90000, NULL);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM EMPLOYEE ORDER BY ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     E1.NAME AS EMPLOYEE
 FROM
@@ -2888,7 +3067,69 @@ WHERE
 ```
 
 # [182. Duplicate Emails](https://leetcode.com/problems/duplicate-emails/)
+```
+Table: Person
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| id          | int     |
+| email       | varchar |
++-------------+---------+
+id is the primary key (column with unique values) for this table.
+Each row of this table contains an email. The emails will not contain uppercase letters.
+
+Write a solution to report all the duplicate emails. Note that it's guaranteed that the email field is not NULL.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Person table:
++----+---------+
+| id | email   |
++----+---------+
+| 1  | a@b.com |
+| 2  | c@d.com |
+| 3  | a@b.com |
++----+---------+
+Output: 
++---------+
+| Email   |
++---------+
+| a@b.com |
++---------+
+Explanation: a@b.com is repeated two times.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS PERSON;
+GO
+CREATE TABLE PERSON (
+    ID INT,
+    EMAIL VARCHAR(100)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PERSON VALUES
+(1, 'a@b.com'),
+(2, 'c@d.com'),
+(3, 'a@b.com');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PERSON ORDER BY ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     EMAIL
 FROM
