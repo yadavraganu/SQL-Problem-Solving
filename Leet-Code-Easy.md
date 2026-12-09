@@ -2811,7 +2811,79 @@ WHERE LOW_FATS = 'Y' AND RECYCLABLE = 'Y';
 ```
 
 # [1777. Product's Price for Each Store](https://leetcode.com/problems/products-price-for-each-store/)
+```
+Table: Products
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| product_id  | int     |
+| store       | enum    |
+| price       | int     |
++-------------+---------+
+In SQL, (product_id, store) is the primary key for this table.
+store is a category of type ('store1', 'store2', 'store3') where each represents the store this product is available at.
+price is the price of the product at this store.
+
+Find the price of each product in each store.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Products table:
++-------------+--------+-------+
+| product_id  | store  | price |
++-------------+--------+-------+
+| 0           | store1 | 95    |
+| 0           | store3 | 105   |
+| 0           | store2 | 100   |
+| 1           | store1 | 70    |
+| 1           | store3 | 80    |
++-------------+--------+-------+
+Output: 
++-------------+--------+--------+--------+
+| product_id  | store1 | store2 | store3 |
++-------------+--------+--------+--------+
+| 0           | 95     | 100    | 105    |
+| 1           | 70     | null   | 80     |
++-------------+--------+--------+--------+
+Explanation: 
+Product 0 price's are 95 for store1, 100 for store2 and, 105 for store3.
+Product 1 price's are 70 for store1, 80 for store3 and, it's not sold in store2.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS PRODUCTS;
+GO
+CREATE TABLE PRODUCTS (
+    PRODUCT_ID INT,
+    STORE VARCHAR(50),
+    PRICE INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PRODUCTS VALUES
+(0, 'store1', 95),
+(0, 'store3', 105),
+(0, 'store2', 100),
+(1, 'store1', 70),
+(1, 'store3', 80);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PRODUCTS ORDER BY PRODUCT_ID, STORE;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     PRODUCT_ID,
     MAX(CASE WHEN STORE = 'store1' THEN PRICE END) AS STORE1,
@@ -2824,7 +2896,90 @@ GROUP BY
 ```
 
 # [1789. Primary Department for Each Employee](https://leetcode.com/problems/primary-department-for-each-employee/)
+```
+Table: Employee
++---------------+---------+
+| Column Name   |  Type   |
++---------------+---------+
+| employee_id   | int     |
+| department_id | int     |
+| primary_flag  | varchar |
++---------------+---------+
+(employee_id, department_id) is the primary key (combination of columns with unique values) for this table.
+employee_id is the id of the employee.
+department_id is the id of the department to which the employee belongs.
+primary_flag is an ENUM (category) of type ('Y', 'N'). If the flag is 'Y', the department is the primary department for the employee. If the flag is 'N', the department is not the primary.
+
+Employees can belong to multiple departments. When the employee joins other departments, they need to decide which department is their primary department. Note that when an employee belongs to only one department, their primary column is 'N'.
+
+Write a solution to report all the employees with their primary department. For employees who belong to one department, report their only department.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Employee table:
++-------------+---------------+--------------+
+| employee_id | department_id | primary_flag |
++-------------+---------------+--------------+
+| 1           | 1             | N            |
+| 2           | 1             | Y            |
+| 2           | 2             | N            |
+| 3           | 3             | N            |
+| 4           | 2             | N            |
+| 4           | 3             | Y            |
+| 4           | 4             | N            |
++-------------+---------------+--------------+
+Output: 
++-------------+---------------+
+| employee_id | department_id |
++-------------+---------------+
+| 1           | 1             |
+| 2           | 1             |
+| 3           | 3             |
+| 4           | 3             |
++-------------+---------------+
+Explanation: 
+- The Primary department for employee 1 is 1.
+- The Primary department for employee 2 is 1.
+- The Primary department for employee 3 is 3.
+- The Primary department for employee 4 is 3.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS EMPLOYEE;
+GO
+CREATE TABLE EMPLOYEE (
+    EMPLOYEE_ID INT,
+    DEPARTMENT_ID INT,
+    PRIMARY_FLAG CHAR(1)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO EMPLOYEE VALUES
+(1, 1, 'N'),
+(2, 1, 'Y'),
+(2, 2, 'N'),
+(3, 3, 'N'),
+(4, 2, 'N'),
+(4, 3, 'Y'),
+(4, 4, 'N');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM EMPLOYEE ORDER BY EMPLOYEE_ID, DEPARTMENT_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT EMPLOYEE_ID, DEPARTMENT_ID
 FROM EMPLOYEE
 WHERE PRIMARY_FLAG = 'Y'
@@ -2848,7 +3003,78 @@ OR COUNT(CASE WHEN E.PRIMARY_FLAG = 'N' THEN E.DEPARTMENT_ID ELSE NULL END) = 1
 ```
 
 # [1795. Rearrange Products Table](https://leetcode.com/problems/rearrange-products-table/)
+```
+Table: Products
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| product_id  | int     |
+| store1      | int     |
+| store2      | int     |
+| store3      | int     |
++-------------+---------+
+product_id is the primary key (column with unique values) for this table.
+Each row in this table indicates the product's price in 3 different stores: store1, store2, and store3.
+If the product is not available in a store, the price will be null in that store's column.
+ 
+Write a solution to rearrange the Products table so that each row has (product_id, store, price). If a product is not available in a store, do not include a row with that product_id and store combination in the result table.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Products table:
++------------+--------+--------+--------+
+| product_id | store1 | store2 | store3 |
++------------+--------+--------+--------+
+| 0          | 95     | 100    | 105    |
+| 1          | 70     | null   | 80     |
++------------+--------+--------+--------+
+Output: 
++------------+--------+-------+
+| product_id | store  | price |
++------------+--------+-------+
+| 0          | store1 | 95    |
+| 0          | store2 | 100   |
+| 0          | store3 | 105   |
+| 1          | store1 | 70    |
+| 1          | store3 | 80    |
++------------+--------+-------+
+Explanation: 
+Product 0 is available in all three stores with prices 95, 100, and 105 respectively.
+Product 1 is available in store1 with price 70 and store3 with price 80. The product is not available in store2.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS PRODUCTS;
+GO
+CREATE TABLE PRODUCTS (
+    PRODUCT_ID INT,
+    STORE1 INT NULL,
+    STORE2 INT NULL,
+    STORE3 INT NULL
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PRODUCTS VALUES
+(0, 95, 100, 105),
+(1, 70, NULL, 80);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PRODUCTS ORDER BY PRODUCT_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT PRODUCT_ID, 'store1' AS STORE, STORE1 AS PRICE
 FROM PRODUCTS
 WHERE STORE1 IS NOT NULL
