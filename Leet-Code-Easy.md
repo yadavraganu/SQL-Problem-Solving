@@ -2779,6 +2779,36 @@ Employee 1 has three events: two on day 2020-11-28 with a total of (32 - 4) + (2
 Employee 2 has two events: one on day 2020-11-28 with a total of (33 - 3) = 30, and one on day 2020-12-09 with a total of (74 - 47) = 27.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS EMPLOYEES;
+GO
+CREATE TABLE EMPLOYEES (
+    EMP_ID INT,
+    EVENT_DAY DATE,
+    IN_TIME INT,
+    OUT_TIME INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO EMPLOYEES VALUES
+(1, '2020-11-28', 4, 32),
+(1, '2020-11-28', 55, 200),
+(1, '2020-12-03', 1, 42),
+(2, '2020-11-28', 3, 33),
+(2, '2020-12-09', 47, 74);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM EMPLOYEES ORDER BY EMP_ID, EVENT_DAY, IN_TIME;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     EVENT_DAY AS DAY,
     EMP_ID,
@@ -2791,7 +2821,105 @@ GROUP BY
 ```
 
 # [175. Combine Two Tables](https://leetcode.com/problems/combine-two-tables/)
+```
+Table: Person
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| personId    | int     |
+| lastName    | varchar |
+| firstName   | varchar |
++-------------+---------+
+personId is the primary key (column with unique values) for this table.
+This table contains information about the ID of some persons and their first and last names.
+ 
+Table: Address
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| addressId   | int     |
+| personId    | int     |
+| city        | varchar |
+| state       | varchar |
++-------------+---------+
+addressId is the primary key (column with unique values) for this table.
+Each row of this table contains information about the city and state of one person with ID = PersonId.
+ 
+
+Write a solution to report the first name, last name, city, and state of each person in the Person table. If the address of a personId is not present in the Address table, report null instead.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Person table:
++----------+----------+-----------+
+| personId | lastName | firstName |
++----------+----------+-----------+
+| 1        | Wang     | Allen     |
+| 2        | Alice    | Bob       |
++----------+----------+-----------+
+Address table:
++-----------+----------+---------------+------------+
+| addressId | personId | city          | state      |
++-----------+----------+---------------+------------+
+| 1         | 2        | New York City | New York   |
+| 2         | 3        | Leetcode      | California |
++-----------+----------+---------------+------------+
+Output: 
++-----------+----------+---------------+----------+
+| firstName | lastName | city          | state    |
++-----------+----------+---------------+----------+
+| Allen     | Wang     | Null          | Null     |
+| Bob       | Alice    | New York City | New York |
++-----------+----------+---------------+----------+
+Explanation: 
+There is no address in the address table for the personId = 1 so we return null in their city and state.
+addressId = 1 contains information about the address of personId = 2.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS ADDRESS;
+DROP TABLE IF EXISTS PERSON;
+GO
+CREATE TABLE PERSON (
+    PERSONID INT,
+    LASTNAME VARCHAR(50),
+    FIRSTNAME VARCHAR(50)
+);
+GO
+CREATE TABLE ADDRESS (
+    ADDRESSID INT,
+    PERSONID INT,
+    CITY VARCHAR(100),
+    STATE VARCHAR(100)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PERSON VALUES
+(1, 'Wang', 'Allen'),
+(2, 'Alice', 'Bob');
+GO
+INSERT INTO ADDRESS VALUES
+(1, 2, 'New York City', 'New York'),
+(2, 3, 'Leetcode', 'California');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PERSON ORDER BY PERSONID;
+SELECT * FROM ADDRESS ORDER BY ADDRESSID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     P.FIRSTNAME,
     P.LASTNAME,
@@ -2804,7 +2932,77 @@ LEFT JOIN
 ```
 
 # [1757. Recyclable and Low Fat Products](https://leetcode.com/problems/recyclable-and-low-fat-products/)
+```
+Table: Products
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| product_id  | int     |
+| low_fats    | enum    |
+| recyclable  | enum    |
++-------------+---------+
+product_id is the primary key (column with unique values) for this table.
+low_fats is an ENUM (category) of type ('Y', 'N') where 'Y' means this product is low fat and 'N' means it is not.
+recyclable is an ENUM (category) of types ('Y', 'N') where 'Y' means this product is recyclable and 'N' means it is not.
+ 
+Write a solution to find the ids of products that are both low fat and recyclable.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Products table:
++-------------+----------+------------+
+| product_id  | low_fats | recyclable |
++-------------+----------+------------+
+| 0           | Y        | N          |
+| 1           | Y        | Y          |
+| 2           | N        | Y          |
+| 3           | Y        | Y          |
+| 4           | N        | N          |
++-------------+----------+------------+
+Output: 
++-------------+
+| product_id  |
++-------------+
+| 1           |
+| 3           |
++-------------+
+Explanation: Only products 1 and 3 are both low fat and recyclable.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS PRODUCTS;
+GO
+CREATE TABLE PRODUCTS (
+    PRODUCT_ID INT,
+    LOW_FATS CHAR(1),
+    RECYCLABLE CHAR(1)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PRODUCTS VALUES
+(0, 'Y', 'N'),
+(1, 'Y', 'Y'),
+(2, 'N', 'Y'),
+(3, 'Y', 'Y'),
+(4, 'N', 'N');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PRODUCTS ORDER BY PRODUCT_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT PRODUCT_ID
 FROM PRODUCTS
 WHERE LOW_FATS = 'Y' AND RECYCLABLE = 'Y';
