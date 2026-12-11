@@ -2626,6 +2626,41 @@ For 2020-12-8, toyota gets leads = [0, 1] and partners = [0, 1, 2] while honda g
 For 2020-12-7, toyota gets leads = [0] and partners = [1, 2] while honda gets leads = [0, 1, 2] and partners = [1, 2].
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS DAILYSALES;
+GO
+CREATE TABLE DAILYSALES (
+    DATE_ID DATE,
+    MAKE_NAME VARCHAR(50),
+    LEAD_ID INT,
+    PARTNER_ID INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO DAILYSALES VALUES
+('2020-12-08', 'toyota', 0, 1),
+('2020-12-08', 'toyota', 1, 0),
+('2020-12-08', 'toyota', 1, 2),
+('2020-12-07', 'toyota', 0, 2),
+('2020-12-07', 'toyota', 0, 1),
+('2020-12-08', 'honda', 1, 2),
+('2020-12-08', 'honda', 2, 1),
+('2020-12-07', 'honda', 0, 1),
+('2020-12-07', 'honda', 1, 2),
+('2020-12-07', 'honda', 2, 1);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM DAILYSALES ORDER BY DATE_ID, MAKE_NAME, LEAD_ID, PARTNER_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     DATE_ID,
     MAKE_NAME,
@@ -2639,7 +2674,76 @@ GROUP BY
 ```
 
 # [1729. Find Followers Count](https://leetcode.com/problems/find-followers-count/)
+```
+Table: Followers
++-------------+------+
+| Column Name | Type |
++-------------+------+
+| user_id     | int  |
+| follower_id | int  |
++-------------+------+
+(user_id, follower_id) is the primary key (combination of columns with unique values) for this table.
+This table contains the IDs of a user and a follower in a social media app where the follower follows the user.
+ 
+Write a solution that will, for each user, return the number of followers.
+
+Return the result table ordered by user_id in ascending order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Followers table:
++---------+-------------+
+| user_id | follower_id |
++---------+-------------+
+| 0       | 1           |
+| 1       | 0           |
+| 2       | 0           |
+| 2       | 1           |
++---------+-------------+
+Output: 
++---------+----------------+
+| user_id | followers_count|
++---------+----------------+
+| 0       | 1              |
+| 1       | 1              |
+| 2       | 2              |
++---------+----------------+
+Explanation: 
+The followers of 0 are {1}
+The followers of 1 are {0}
+The followers of 2 are {0,1}
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS FOLLOWERS;
+GO
+CREATE TABLE FOLLOWERS (
+    USER_ID INT,
+    FOLLOWER_ID INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO FOLLOWERS VALUES
+(0, 1),
+(1, 0),
+(2, 0),
+(2, 1);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM FOLLOWERS ORDER BY USER_ID, FOLLOWER_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     USER_ID,
     COUNT(FOLLOWER_ID) AS FOLLOWERS_COUNT
@@ -2715,6 +2819,39 @@ Output:
 +-------------+---------+---------------+-------------+
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS EMPLOYEES;
+GO
+CREATE TABLE EMPLOYEES (
+    EMPLOYEE_ID INT,
+    NAME VARCHAR(50),
+    REPORTS_TO INT NULL,
+    AGE INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO EMPLOYEES VALUES
+(1, 'Michael', NULL, 45),
+(2, 'Alice', 1, 38),
+(3, 'Bob', 1, 42),
+(4, 'Charlie', 2, 34),
+(5, 'David', 2, 40),
+(6, 'Eve', 3, 37),
+(7, 'Frank', NULL, 50),
+(8, 'Grace', NULL, 48);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM EMPLOYEES ORDER BY EMPLOYEE_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     M.EMPLOYEE_ID,
     M.NAME,
