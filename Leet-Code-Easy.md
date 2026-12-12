@@ -2478,6 +2478,53 @@ Let us see all the possible triplets.
 - (Bob, Tom, Alice) --> Valid triplet.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS SCHOOLA;
+DROP TABLE IF EXISTS SCHOOLB;
+DROP TABLE IF EXISTS SCHOOLC;
+GO
+CREATE TABLE SCHOOLA (
+    STUDENT_ID INT,
+    STUDENT_NAME VARCHAR(50)
+);
+GO
+CREATE TABLE SCHOOLB (
+    STUDENT_ID INT,
+    STUDENT_NAME VARCHAR(50)
+);
+GO
+CREATE TABLE SCHOOLC (
+    STUDENT_ID INT,
+    STUDENT_NAME VARCHAR(50)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO SCHOOLA VALUES
+(1, 'Alice'),
+(2, 'Bob');
+GO
+INSERT INTO SCHOOLB VALUES
+(3, 'Tom');
+GO
+INSERT INTO SCHOOLC VALUES
+(3, 'Tom'),
+(2, 'Jerry'),
+(10, 'Alice');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM SCHOOLA ORDER BY STUDENT_ID;
+SELECT * FROM SCHOOLB ORDER BY STUDENT_ID;
+SELECT * FROM SCHOOLC ORDER BY STUDENT_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     SA.STUDENT_NAME AS MEMBER_A,
     SB.STUDENT_NAME AS MEMBER_B,
@@ -2497,21 +2544,136 @@ WHERE
     AND SB.STUDENT_ID != SC.STUDENT_ID;
 --------------------------------
 SELECT
-    S1.STUDENT_ID AS STUDENT_ID1,
-    S2.STUDENT_ID AS STUDENT_ID2,
-    S3.STUDENT_ID AS STUDENT_ID3
+    S1.STUDENT_NAME AS MEMBER_A,
+    S2.STUDENT_NAME AS MEMBER_B,
+    S3.STUDENT_NAME AS MEMBER_C
 FROM
     SCHOOLA S1
 JOIN
     SCHOOLB S2 ON S1.STUDENT_NAME != S2.STUDENT_NAME AND S1.STUDENT_ID != S2.STUDENT_ID
 JOIN
     SCHOOLC S3 ON S2.STUDENT_NAME != S3.STUDENT_NAME AND S1.STUDENT_NAME != S3.STUDENT_NAME AND S1.STUDENT_ID != S3.STUDENT_ID AND S2.STUDENT_ID != S3.STUDENT_ID
-ORDER BY
-    STUDENT_ID1, STUDENT_ID2, STUDENT_ID3;
 ```
 
 # [1633. Percentage of Users Attended a Contest](https://leetcode.com/problems/percentage-of-users-attended-a-contest/)
+```
+Table: Users
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| user_id     | int     |
+| user_name   | varchar |
++-------------+---------+
+user_id is the primary key (column with unique values) for this table.
+Each row of this table contains the name and the id of a user.
+ 
+Table: Register
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| contest_id  | int     |
+| user_id     | int     |
++-------------+---------+
+(contest_id, user_id) is the primary key (combination of columns with unique values) for this table.
+Each row of this table contains the id of a user and the contest they registered into.
+ 
+Write a solution to find the percentage of the users registered in each contest rounded to two decimals.
+
+Return the result table ordered by percentage in descending order. In case of a tie, order it by contest_id in ascending order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Users table:
++---------+-----------+
+| user_id | user_name |
++---------+-----------+
+| 6       | Alice     |
+| 2       | Bob       |
+| 7       | Alex      |
++---------+-----------+
+Register table:
++------------+---------+
+| contest_id | user_id |
++------------+---------+
+| 215        | 6       |
+| 209        | 2       |
+| 208        | 2       |
+| 210        | 6       |
+| 208        | 6       |
+| 209        | 7       |
+| 209        | 6       |
+| 215        | 7       |
+| 208        | 7       |
+| 210        | 2       |
+| 207        | 2       |
+| 210        | 7       |
++------------+---------+
+Output: 
++------------+------------+
+| contest_id | percentage |
++------------+------------+
+| 208        | 100.0      |
+| 209        | 100.0      |
+| 210        | 100.0      |
+| 215        | 66.67      |
+| 207        | 33.33      |
++------------+------------+
+Explanation: 
+All the users registered in contests 208, 209, and 210. The percentage is 100% and we sort them in the answer table by contest_id in ascending order.
+Alice and Alex registered in contest 215 and the percentage is ((2/3) * 100) = 66.67%
+Bob registered in contest 207 and the percentage is ((1/3) * 100) = 33.33%
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS REGISTER;
+DROP TABLE IF EXISTS USERS;
+GO
+CREATE TABLE USERS (
+    USER_ID INT,
+    USER_NAME VARCHAR(50)
+);
+GO
+CREATE TABLE REGISTER (
+    CONTEST_ID INT,
+    USER_ID INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO USERS VALUES
+(6, 'Alice'),
+(2, 'Bob'),
+(7, 'Alex');
+GO
+INSERT INTO REGISTER VALUES
+(215, 6),
+(209, 2),
+(208, 2),
+(210, 6),
+(208, 6),
+(209, 7),
+(209, 6),
+(215, 7),
+(208, 7),
+(210, 2),
+(207, 2),
+(210, 7);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM USERS ORDER BY USER_ID;
+SELECT * FROM REGISTER ORDER BY CONTEST_ID, USER_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     CONTEST_ID,
     ROUND(COUNT(USER_ID) * 100.0 / (SELECT COUNT(*) FROM USERS), 2) AS PERCENTAGE
@@ -2524,7 +2686,109 @@ ORDER BY
 ```
 
 # [1661. Average Time of Process per Machine](https://leetcode.com/problems/average-time-of-process-per-machine/)
+```
+Table: Activity
++----------------+---------+
+| Column Name    | Type    |
++----------------+---------+
+| machine_id     | int     |
+| process_id     | int     |
+| activity_type  | enum    |
+| timestamp      | float   |
++----------------+---------+
+The table shows the user activities for a factory website.
+(machine_id, process_id, activity_type) is the primary key (combination of columns with unique values) of this table.
+machine_id is the ID of a machine.
+process_id is the ID of a process running on the machine with ID machine_id.
+activity_type is an ENUM (category) of type ('start', 'end').
+timestamp is a float representing the current time in seconds.
+'start' means the machine starts the process at the given timestamp and 'end' means the machine ends the process at the given timestamp.
+The `start` timestamp will always be less than or equal to the `end` timestamp for every `(machine_id, process_id)` pair.
+It is guaranteed that each (machine_id, process_id) pair has a 'start' and 'end' timestamp.
+ 
+There is a factory website that has several machines, each running one or more processes. Write a solution to find the average time each machine takes to complete a process.
+
+The time to complete a process is the 'end' timestamp minus the 'start' timestamp. The average time is calculated by the total time to complete every process on the machine divided by the number of processes that were run on that machine.
+
+The resulting table should have the machine_id along with the average time as processing_time, which should be rounded to 3 decimal places.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Activity table:
++------------+------------+---------------+-----------+
+| machine_id | process_id | activity_type | timestamp |
++------------+------------+---------------+-----------+
+| 0          | 0          | start         | 0.712     |
+| 0          | 0          | end           | 1.520     |
+| 0          | 1          | start         | 3.140     |
+| 0          | 1          | end           | 4.120     |
+| 1          | 0          | start         | 0.550     |
+| 1          | 0          | end           | 1.550     |
+| 1          | 1          | start         | 0.430     |
+| 1          | 1          | end           | 1.420     |
+| 2          | 0          | start         | 4.100     |
+| 2          | 0          | end           | 4.512     |
+| 2          | 1          | start         | 2.500     |
+| 2          | 1          | end           | 5.000     |
++------------+------------+---------------+-----------+
+Output: 
++------------+-----------------+
+| machine_id | processing_time |
++------------+-----------------+
+| 0          | 0.894           |
+| 1          | 0.995           |
+| 2          | 1.456           |
++------------+-----------------+
+Explanation: 
+There are 3 machines running 2 processes each.
+Machine 0's average time is ((1.520 - 0.712) + (4.120 - 3.140)) / 2 = 0.894
+Machine 1's average time is ((1.550 - 0.550) + (1.420 - 0.430)) / 2 = 0.995
+Machine 2's average time is ((4.512 - 4.100) + (5.000 - 2.500)) / 2 = 1.456
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS ACTIVITY;
+GO
+CREATE TABLE ACTIVITY (
+    MACHINE_ID INT,
+    PROCESS_ID INT,
+    ACTIVITY_TYPE VARCHAR(10),
+    TIMESTAMP DECIMAL(10,3)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO ACTIVITY VALUES
+(0, 0, 'start', 0.712),
+(0, 0, 'end',   1.520),
+(0, 1, 'start', 3.140),
+(0, 1, 'end',   4.120),
+(1, 0, 'start', 0.550),
+(1, 0, 'end',   1.550),
+(1, 1, 'start', 0.430),
+(1, 1, 'end',   1.420),
+(2, 0, 'start', 4.100),
+(2, 0, 'end',   4.512),
+(2, 1, 'start', 2.500),
+(2, 1, 'end',   5.000);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM ACTIVITY
+ORDER BY MACHINE_ID, PROCESS_ID, TIMESTAMP;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     A1.MACHINE_ID,
     ROUND(AVG(CAST(A2.TIMESTAMP AS DECIMAL(10, 3)) - CAST(A1.TIMESTAMP AS DECIMAL(10, 3))), 3) AS PROCESSING_TIME
@@ -2540,7 +2804,67 @@ GROUP BY
 ```
 
 # [1667. Fix Names in a Table](https://leetcode.com/problems/fix-names-in-a-table/)
+```
+Table: Users
++----------------+---------+
+| Column Name    | Type    |
++----------------+---------+
+| user_id        | int     |
+| name           | varchar |
++----------------+---------+
+user_id is the primary key (column with unique values) for this table.
+This table contains the ID and the name of the user. The name consists of only lowercase and uppercase characters.
+ 
+Write a solution to fix the names so that only the first character is uppercase and the rest are lowercase.
+
+Return the result table ordered by user_id.
+
+The result format is in the following example. 
+
+Example 1:
+
+Input: 
+Users table:
++---------+-------+
+| user_id | name  |
++---------+-------+
+| 1       | aLice |
+| 2       | bOB   |
++---------+-------+
+Output: 
++---------+-------+
+| user_id | name  |
++---------+-------+
+| 1       | Alice |
+| 2       | Bob   |
++---------+-------+
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS USERS;
+GO
+CREATE TABLE USERS (
+    USER_ID INT,
+    NAME VARCHAR(50)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO USERS VALUES
+(1, 'aLice'),
+(2, 'bOB');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM USERS ORDER BY USER_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     USER_ID,
     UPPER(LEFT(NAME, 1)) + LOWER(SUBSTRING(NAME, 2, LEN(NAME))) AS NAME
@@ -2551,9 +2875,127 @@ ORDER BY
 ```
 
 # [1677. Products Worth Over Invoices](https://leetcode.com/problems/products-worth-over-invoices/)
+```
+Table: Product
+
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| product_id  | int     |
+| name        | varchar |
++-------------+---------+
+product_id is the column with unique values for this table.
+This table contains the ID and the name of the product. The name consists of only lowercase English letters. No two products have the same name.
+
+Table: Invoice
++-------------+------+
+| Column Name | Type |
++-------------+------+
+| invoice_id  | int  |
+| product_id  | int  |
+| rest        | int  |
+| paid        | int  |
+| canceled    | int  |
+| refunded    | int  |
++-------------+------+
+invoice_id is the column with unique values for this table and the id of this invoice.
+product_id is the id of the product for this invoice.
+rest is the amount left to pay for this invoice.
+paid is the amount paid for this invoice.
+canceled is the amount canceled for this invoice.
+refunded is the amount refunded for this invoice.
+
+Write a solution that will, for all products, return each product name with the total amount due, paid, canceled, and refunded across all invoices.
+
+Return the result table ordered by product_name.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Product table:
++------------+-------+
+| product_id | name  |
++------------+-------+
+| 0          | ham   |
+| 1          | bacon |
++------------+-------+
+Invoice table:
++------------+------------+------+------+----------+----------+
+| invoice_id | product_id | rest | paid | canceled | refunded |
++------------+------------+------+------+----------+----------+
+| 23         | 0          | 2    | 0    | 5        | 0        |
+| 12         | 0          | 0    | 4    | 0        | 3        |
+| 1          | 1          | 1    | 1    | 0        | 1        |
+| 2          | 1          | 1    | 0    | 1        | 1        |
+| 3          | 1          | 0    | 1    | 1        | 1        |
+| 4          | 1          | 1    | 1    | 1        | 0        |
++------------+------------+------+------+----------+----------+
+Output: 
++-------+------+------+----------+----------+
+| name  | rest | paid | canceled | refunded |
++-------+------+------+----------+----------+
+| bacon | 3    | 3    | 3        | 3        |
+| ham   | 2    | 4    | 5        | 3        |
++-------+------+------+----------+----------+
+Explanation: 
+- The amount of money left to pay for bacon is 1 + 1 + 0 + 1 = 3
+- The amount of money paid for bacon is 1 + 0 + 1 + 1 = 3
+- The amount of money canceled for bacon is 0 + 1 + 1 + 1 = 3
+- The amount of money refunded for bacon is 1 + 1 + 1 + 0 = 3
+- The amount of money left to pay for ham is 2 + 0 = 2
+- The amount of money paid for ham is 0 + 4 = 4
+- The amount of money canceled for ham is 5 + 0 = 5
+- The amount of money refunded for ham is 0 + 3 = 3
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS INVOICE;
+DROP TABLE IF EXISTS PRODUCT;
+GO
+CREATE TABLE PRODUCT (
+    PRODUCT_ID INT,
+    NAME VARCHAR(50)
+);
+GO
+CREATE TABLE INVOICE (
+    INVOICE_ID INT,
+    PRODUCT_ID INT,
+    REST INT,
+    PAID INT,
+    CANCELED INT,
+    REFUNDED INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PRODUCT VALUES
+(0, 'ham'),
+(1, 'bacon');
+GO
+INSERT INTO INVOICE VALUES
+(23, 0, 2, 0, 5, 0),
+(12, 0, 0, 4, 0, 3),
+(1, 1, 1, 1, 0, 1),
+(2, 1, 1, 0, 1, 1),
+(3, 1, 0, 1, 1, 1),
+(4, 1, 1, 1, 1, 0);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PRODUCT ORDER BY PRODUCT_ID;
+SELECT * FROM INVOICE ORDER BY INVOICE_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
-  PRODUCT.NAME,
+  P.NAME,
   ISNULL(SUM(I.REST), 0) AS REST,
   ISNULL(SUM(I.PAID), 0) AS PAID,
   ISNULL(SUM(I.CANCELED), 0) AS CANCELED,
@@ -2561,11 +3003,49 @@ SELECT
 FROM PRODUCT P
 LEFT JOIN INVOICE I
 ON I.PRODUCT_ID = P.PRODUCT_ID
-GROUP BY 1
+GROUP BY P.NAME
 ORDER BY 1;
 ```
 
 # [1683. Invalid Tweets](https://leetcode.com/problems/invalid-tweets/)
+```
+Table: Tweets
++----------------+---------+
+| Column Name    | Type    |
++----------------+---------+
+| tweet_id       | int     |
+| content        | varchar |
++----------------+---------+
+tweet_id is the primary key (column with unique values) for this table.
+content consists of alphanumeric characters, '!', or ' ' and no other special characters.
+This table contains all the tweets in a social media app.
+ 
+Write a solution to find the IDs of the invalid tweets. The tweet is invalid if the number of characters used in the content of the tweet is strictly greater than 15.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Tweets table:
++----------+-----------------------------------+
+| tweet_id | content                           |
++----------+-----------------------------------+
+| 1        | Let us Code                       |
+| 2        | More than fifteen chars are here! |
++----------+-----------------------------------+
+Output: 
++----------+
+| tweet_id |
++----------+
+| 2        |
++----------+
+Explanation: 
+Tweet 1 has length = 11. It is a valid tweet.
+Tweet 2 has length = 33. It is an invalid tweet.
+```
 ```sql
 SELECT
     TWEET_ID
