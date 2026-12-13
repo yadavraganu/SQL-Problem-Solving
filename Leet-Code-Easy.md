@@ -2312,21 +2312,139 @@ In February, 2 LCKeychains and 1 LCPhone were sold.
 In March, one matryoshka was sold.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS SALES;
+GO
+CREATE TABLE SALES (
+    SALE_ID INT,
+    PRODUCT_NAME VARCHAR(100),
+    SALE_DATE DATE
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO SALES VALUES
+(1, 'LCPHONE', '2000-01-16'),
+(2, 'LCPhone', '2000-01-17'),
+(3, 'LcPhOnE', '2000-02-18'),
+(4, 'LCKeyCHAiN', '2000-02-19'),
+(5, 'LCKeyChain', '2000-02-28'),
+(6, 'Matryoshka', '2000-03-31');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM SALES ORDER BY SALE_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 WITH
     T AS (
         SELECT
             LOWER(TRIM(PRODUCT_NAME)) AS PRODUCT_NAME,
-            DATE_FORMAT(SALE_DATE, '%Y-%M') AS SALE_DATE
+            FORMAT(SALE_DATE, 'yyyy-MM') AS SALE_DATE
         FROM SALES
     )
 SELECT PRODUCT_NAME, SALE_DATE, COUNT(1) AS TOTAL
 FROM T
-GROUP BY 1, 2
+GROUP BY PRODUCT_NAME, SALE_DATE
 ORDER BY 1, 2;
 ```
 
 # [1565. Unique Orders and Customers Per Month](https://leetcode.com/problems/unique-orders-and-customers-per-month/)
+```
+Table: Orders
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| order_id      | int     |
+| order_date    | date    |
+| customer_id   | int     |
+| invoice       | int     |
++---------------+---------+
+order_id is the column with unique values for this table.
+This table contains information about the orders made by customer_id.
+
+Write a solution to find the number of unique orders and the number of unique customers with invoices > $20 for each different month.
+
+Return the result table sorted in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Orders table:
++----------+------------+-------------+------------+
+| order_id | order_date | customer_id | invoice    |
++----------+------------+-------------+------------+
+| 1        | 2020-09-15 | 1           | 30         |
+| 2        | 2020-09-17 | 2           | 90         |
+| 3        | 2020-10-06 | 3           | 20         |
+| 4        | 2020-10-20 | 3           | 21         |
+| 5        | 2020-11-10 | 1           | 10         |
+| 6        | 2020-11-21 | 2           | 15         |
+| 7        | 2020-12-01 | 4           | 55         |
+| 8        | 2020-12-03 | 4           | 77         |
+| 9        | 2021-01-07 | 3           | 31         |
+| 10       | 2021-01-15 | 2           | 20         |
++----------+------------+-------------+------------+
+Output: 
++---------+-------------+----------------+
+| month   | order_count | customer_count |
++---------+-------------+----------------+
+| 2020-09 | 2           | 2              |
+| 2020-10 | 1           | 1              |
+| 2020-12 | 2           | 1              |
+| 2021-01 | 1           | 1              |
++---------+-------------+----------------+
+Explanation: 
+In September 2020 we have two orders from 2 different customers with invoices > $20.
+In October 2020 we have two orders from 1 customer, and only one of the two orders has invoice > $20.
+In November 2020 we have two orders from 2 different customers but invoices < $20, so we don't include that month.
+In December 2020 we have two orders from 1 customer both with invoices > $20.
+In January 2021 we have two orders from 2 different customers, but only one of them with invoice > $20.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS ORDERS;
+GO
+CREATE TABLE ORDERS (
+    ORDER_ID INT,
+    ORDER_DATE DATE,
+    CUSTOMER_ID INT,
+    INVOICE INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO ORDERS VALUES
+(1, '2020-09-15', 1, 30),
+(2, '2020-09-17', 2, 90),
+(3, '2020-10-06', 3, 20),
+(4, '2020-10-20', 3, 21),
+(5, '2020-11-10', 1, 10),
+(6, '2020-11-21', 2, 15),
+(7, '2020-12-01', 4, 55),
+(8, '2020-12-03', 4, 77),
+(9, '2021-01-07', 3, 31),
+(10, '2021-01-15', 2, 20);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM ORDERS ORDER BY ORDER_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     FORMAT(ORDER_DATE, 'yyyy-MM') AS MONTH,
     COUNT(DISTINCT ORDER_ID) AS ORDER_COUNT,
@@ -2342,7 +2460,127 @@ ORDER BY
 ```
 
 # [1571. Warehouse Manager](https://leetcode.com/problems/warehouse-manager/)
+```
+Table: Warehouse
++--------------+---------+
+| Column Name  | Type    |
++--------------+---------+
+| name         | varchar |
+| product_id   | int     |
+| units        | int     |
++--------------+---------+
+(name, product_id) is the primary key (combination of columns with unique values) for this table.
+Each row of this table contains the information of the products in each warehouse.
+
+Table: Products
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| product_id    | int     |
+| product_name  | varchar |
+| Width         | int     |
+| Length        | int     |
+| Height        | int     |
++---------------+---------+
+product_id is the primary key (column with unique values) for this table.
+Each row of this table contains information about the product dimensions (Width, Lenght, and Height) in feets of each product.
+
+Write a solution to report the number of cubic feet of volume the inventory occupies in each warehouse.
+
+Return the result table in any order.
+
+The query result format is in the following example.
+
+Example 1:
+
+Input: 
+Warehouse table:
++------------+--------------+-------------+
+| name       | product_id   | units       |
++------------+--------------+-------------+
+| LCHouse1   | 1            | 1           |
+| LCHouse1   | 2            | 10          |
+| LCHouse1   | 3            | 5           |
+| LCHouse2   | 1            | 2           |
+| LCHouse2   | 2            | 2           |
+| LCHouse3   | 4            | 1           |
++------------+--------------+-------------+
+Products table:
++------------+--------------+------------+----------+-----------+
+| product_id | product_name | Width      | Length   | Height    |
++------------+--------------+------------+----------+-----------+
+| 1          | LC-TV        | 5          | 50       | 40        |
+| 2          | LC-KeyChain  | 5          | 5        | 5         |
+| 3          | LC-Phone     | 2          | 10       | 10        |
+| 4          | LC-T-Shirt   | 4          | 10       | 20        |
++------------+--------------+------------+----------+-----------+
+Output: 
++----------------+------------+
+| warehouse_name | volume     | 
++----------------+------------+
+| LCHouse1       | 12250      | 
+| LCHouse2       | 20250      |
+| LCHouse3       | 800        |
++----------------+------------+
+Explanation: 
+Volume of product_id = 1 (LC-TV), 5x50x40 = 10000
+Volume of product_id = 2 (LC-KeyChain), 5x5x5 = 125 
+Volume of product_id = 3 (LC-Phone), 2x10x10 = 200
+Volume of product_id = 4 (LC-T-Shirt), 4x10x20 = 800
+LCHouse1: 1 unit of LC-TV + 10 units of LC-KeyChain + 5 units of LC-Phone.
+          Total volume: 1*10000 + 10*125  + 5*200 = 12250 cubic feet
+LCHouse2: 2 units of LC-TV + 2 units of LC-KeyChain.
+          Total volume: 2*10000 + 2*125 = 20250 cubic feet
+LCHouse3: 1 unit of LC-T-Shirt.
+          Total volume: 1*800 = 800 cubic feet.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS WAREHOUSE;
+DROP TABLE IF EXISTS PRODUCTS;
+GO
+CREATE TABLE WAREHOUSE (
+    NAME VARCHAR(50),
+    PRODUCT_ID INT,
+    UNITS INT
+);
+GO
+CREATE TABLE PRODUCTS (
+    PRODUCT_ID INT,
+    PRODUCT_NAME VARCHAR(50),
+    WIDTH INT,
+    LENGTH INT,
+    HEIGHT INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO WAREHOUSE VALUES
+('LCHouse1', 1, 1),
+('LCHouse1', 2, 10),
+('LCHouse1', 3, 5),
+('LCHouse2', 1, 2),
+('LCHouse2', 2, 2),
+('LCHouse3', 4, 1);
+GO
+INSERT INTO PRODUCTS VALUES
+(1, 'LC-TV', 5, 50, 40),
+(2, 'LC-KeyChain', 5, 5, 5),
+(3, 'LC-Phone', 2, 10, 10),
+(4, 'LC-T-Shirt', 4, 10, 20);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM WAREHOUSE ORDER BY NAME, PRODUCT_ID;
+SELECT * FROM PRODUCTS ORDER BY PRODUCT_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     W.NAME AS WAREHOUSE_NAME,
     SUM(W.UNITS * P.WIDTH * P.LENGTH * P.HEIGHT) AS VOLUME
@@ -2355,7 +2593,121 @@ GROUP BY
 ```
 
 # [1581. Customer Who Visited but Did Not Make Any Transactions](https://leetcode.com/problems/customer-who-visited-but-did-not-make-any-transactions/)
+```
+Table: Visits
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| visit_id    | int     |
+| customer_id | int     |
++-------------+---------+
+visit_id is the column with unique values for this table.
+This table contains information about the customers who visited the mall.
+
+Table: Transactions
++----------------+---------+
+| Column Name    | Type    |
++----------------+---------+
+| transaction_id | int     |
+| visit_id       | int     |
+| amount         | int     |
++----------------+---------+
+transaction_id is column with unique values for this table.
+This table contains information about the transactions made during the visit_id.
+
+Write a solution to find the IDs of the users who visited without making any transactions and the number of times they made these types of visits.
+
+Return the result table sorted in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Visits
++----------+-------------+
+| visit_id | customer_id |
++----------+-------------+
+| 1        | 23          |
+| 2        | 9           |
+| 4        | 30          |
+| 5        | 54          |
+| 6        | 96          |
+| 7        | 54          |
+| 8        | 54          |
++----------+-------------+
+Transactions
++----------------+----------+--------+
+| transaction_id | visit_id | amount |
++----------------+----------+--------+
+| 2              | 5        | 310    |
+| 3              | 5        | 300    |
+| 9              | 5        | 200    |
+| 12             | 1        | 910    |
+| 13             | 2        | 970    |
++----------------+----------+--------+
+Output: 
++-------------+----------------+
+| customer_id | count_no_trans |
++-------------+----------------+
+| 54          | 2              |
+| 30          | 1              |
+| 96          | 1              |
++-------------+----------------+
+Explanation: 
+Customer with id = 23 visited the mall once and made one transaction during the visit with id = 12.
+Customer with id = 9 visited the mall once and made one transaction during the visit with id = 13.
+Customer with id = 30 visited the mall once and did not make any transactions.
+Customer with id = 54 visited the mall three times. During 2 visits they did not make any transactions, and during one visit they made 3 transactions.
+Customer with id = 96 visited the mall once and did not make any transactions.
+As we can see, users with IDs 30 and 96 visited the mall one time without making any transactions. Also, user 54 visited the mall twice and did not make any transactions.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS TRANSACTIONS;
+DROP TABLE IF EXISTS VISITS;
+GO
+CREATE TABLE VISITS (
+    VISIT_ID INT,
+    CUSTOMER_ID INT
+);
+GO
+CREATE TABLE TRANSACTIONS (
+    TRANSACTION_ID INT,
+    VISIT_ID INT,
+    AMOUNT INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO VISITS VALUES
+(1, 23),
+(2, 9),
+(4, 30),
+(5, 54),
+(6, 96),
+(7, 54),
+(8, 54);
+GO
+INSERT INTO TRANSACTIONS VALUES
+(2, 5, 310),
+(3, 5, 300),
+(9, 5, 200),
+(12, 1, 910),
+(13, 2, 970);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM VISITS ORDER BY VISIT_ID;
+SELECT * FROM TRANSACTIONS ORDER BY TRANSACTION_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     V.CUSTOMER_ID,
     COUNT(V.VISIT_ID) AS COUNT_NO_TRANS
@@ -2370,7 +2722,117 @@ GROUP BY
 ```
 
 # [1587. Bank Account Summary II](https://leetcode.com/problems/bank-account-summary-ii/)
+```
+Table: Users
++--------------+---------+
+| Column Name  | Type    |
++--------------+---------+
+| account      | int     |
+| name         | varchar |
++--------------+---------+
+account is the primary key (column with unique values) for this table.
+Each row of this table contains the account number of each user in the bank.
+There will be no two users having the same name in the table.
+
+Table: Transactions
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| trans_id      | int     |
+| account       | int     |
+| amount        | int     |
+| transacted_on | date    |
++---------------+---------+
+trans_id is the primary key (column with unique values) for this table.
+Each row of this table contains all changes made to all accounts.
+amount is positive if the user received money and negative if they transferred money.
+All accounts start with a balance of 0.
+ 
+Write a solution to report the name and balance of users with a balance higher than 10000. The balance of an account is equal to the sum of the amounts of all transactions involving that account.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Users table:
++------------+--------------+
+| account    | name         |
++------------+--------------+
+| 900001     | Alice        |
+| 900002     | Bob          |
+| 900003     | Charlie      |
++------------+--------------+
+Transactions table:
++------------+------------+------------+---------------+
+| trans_id   | account    | amount     | transacted_on |
++------------+------------+------------+---------------+
+| 1          | 900001     | 7000       |  2020-08-01   |
+| 2          | 900001     | 7000       |  2020-09-01   |
+| 3          | 900001     | -3000      |  2020-09-02   |
+| 4          | 900002     | 1000       |  2020-09-12   |
+| 5          | 900003     | 6000       |  2020-08-07   |
+| 6          | 900003     | 6000       |  2020-09-07   |
+| 7          | 900003     | -4000      |  2020-09-11   |
++------------+------------+------------+---------------+
+Output: 
++------------+------------+
+| name       | balance    |
++------------+------------+
+| Alice      | 11000      |
++------------+------------+
+Explanation: 
+Alice's balance is (7000 + 7000 - 3000) = 11000.
+Bob's balance is 1000.
+Charlie's balance is (6000 + 6000 - 4000) = 8000.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS TRANSACTIONS;
+DROP TABLE IF EXISTS USERS;
+GO
+CREATE TABLE USERS (
+    ACCOUNT INT,
+    NAME VARCHAR(50)
+);
+GO
+CREATE TABLE TRANSACTIONS (
+    TRANS_ID INT,
+    ACCOUNT INT,
+    AMOUNT INT,
+    TRANSACTED_ON DATE
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO USERS VALUES
+(900001, 'Alice'),
+(900002, 'Bob'),
+(900003, 'Charlie');
+GO
+INSERT INTO TRANSACTIONS VALUES
+(1, 900001, 7000, '2020-08-01'),
+(2, 900001, 7000, '2020-09-01'),
+(3, 900001, -3000, '2020-09-02'),
+(4, 900002, 1000, '2020-09-12'),
+(5, 900003, 6000, '2020-08-07'),
+(6, 900003, 6000, '2020-09-07'),
+(7, 900003, -4000, '2020-09-11');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM USERS ORDER BY ACCOUNT;
+SELECT * FROM TRANSACTIONS ORDER BY TRANS_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     U.NAME,
     SUM(T.AMOUNT) AS BALANCE
@@ -2385,7 +2847,143 @@ HAVING
 ```
 
 # [1607. Sellers With No Sales](https://leetcode.com/problems/sellers-with-no-sales/)
+```
+Table: Customer
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| customer_id   | int     |
+| customer_name | varchar |
++---------------+---------+
+customer_id is the column with unique values for this table.
+Each row of this table contains the information of each customer in the WebStore.
+
+Table: Orders
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| order_id      | int     |
+| sale_date     | date    |
+| order_cost    | int     |
+| customer_id   | int     |
+| seller_id     | int     |
++---------------+---------+
+order_id is the column with unique values for this table.
+Each row of this table contains all orders made in the webstore.
+sale_date is the date when the transaction was made between the customer (customer_id) and the seller (seller_id).
+
+Table: Seller
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| seller_id     | int     |
+| seller_name   | varchar |
++---------------+---------+
+seller_id is the column with unique values for this table.
+Each row of this table contains the information of each seller.
+
+Write a solution to report the names of all sellers who did not make any sales in 2020.
+
+Return the result table ordered by seller_name in ascending order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Customer table:
++--------------+---------------+
+| customer_id  | customer_name |
++--------------+---------------+
+| 101          | Alice         |
+| 102          | Bob           |
+| 103          | Charlie       |
++--------------+---------------+
+Orders table:
++-------------+------------+--------------+-------------+-------------+
+| order_id    | sale_date  | order_cost   | customer_id | seller_id   |
++-------------+------------+--------------+-------------+-------------+
+| 1           | 2020-03-01 | 1500         | 101         | 1           |
+| 2           | 2020-05-25 | 2400         | 102         | 2           |
+| 3           | 2019-05-25 | 800          | 101         | 3           |
+| 4           | 2020-09-13 | 1000         | 103         | 2           |
+| 5           | 2019-02-11 | 700          | 101         | 2           |
++-------------+------------+--------------+-------------+-------------+
+Seller table:
++-------------+-------------+
+| seller_id   | seller_name |
++-------------+-------------+
+| 1           | Daniel      |
+| 2           | Elizabeth   |
+| 3           | Frank       |
++-------------+-------------+
+Output: 
++-------------+
+| seller_name |
++-------------+
+| Frank       |
++-------------+
+Explanation: 
+Daniel made 1 sale in March 2020.
+Elizabeth made 2 sales in 2020 and 1 sale in 2019.
+Frank made 1 sale in 2019 but no sales in 2020.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS ORDERS;
+DROP TABLE IF EXISTS SELLER;
+DROP TABLE IF EXISTS CUSTOMER;
+GO
+CREATE TABLE CUSTOMER (
+    CUSTOMER_ID INT,
+    CUSTOMER_NAME VARCHAR(50)
+);
+GO
+CREATE TABLE SELLER (
+    SELLER_ID INT,
+    SELLER_NAME VARCHAR(50)
+);
+GO
+CREATE TABLE ORDERS (
+    ORDER_ID INT,
+    SALE_DATE DATE,
+    ORDER_COST INT,
+    CUSTOMER_ID INT,
+    SELLER_ID INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO CUSTOMER VALUES
+(101, 'Alice'),
+(102, 'Bob'),
+(103, 'Charlie');
+GO
+INSERT INTO SELLER VALUES
+(1, 'Daniel'),
+(2, 'Elizabeth'),
+(3, 'Frank');
+GO
+INSERT INTO ORDERS VALUES
+(1, '2020-03-01', 1500, 101, 1),
+(2, '2020-05-25', 2400, 102, 2),
+(3, '2019-05-25', 800, 101, 3),
+(4, '2020-09-13', 1000, 103, 2),
+(5, '2019-02-11', 700, 101, 2);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM CUSTOMER ORDER BY CUSTOMER_ID;
+SELECT * FROM SELLER ORDER BY SELLER_ID;
+SELECT * FROM ORDERS ORDER BY ORDER_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     S.SELLER_NAME
 FROM
