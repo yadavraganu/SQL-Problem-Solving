@@ -2178,7 +2178,157 @@ WHERE
 ```
 
 # [1511. Customer Order Frequency](https://leetcode.com/problems/customer-order-frequency/)
+```
+Table: Customers
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| customer_id   | int     |
+| name          | varchar |
+| country       | varchar |
++---------------+---------+
+customer_id is the column with unique values for this table.
+This table contains information about the customers in the company.
+
+Table: Product
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| product_id    | int     |
+| description   | varchar |
+| price         | int     |
++---------------+---------+
+product_id is the column with unique values for this table.
+This table contains information on the products in the company.
+price is the product cost.
+
+Table: Orders
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| order_id      | int     |
+| customer_id   | int     |
+| product_id    | int     |
+| order_date    | date    |
+| quantity      | int     |
++---------------+---------+
+order_id is the column with unique values for this table.
+This table contains information on customer orders.
+customer_id is the id of the customer who bought "quantity" products with id "product_id".
+Order_date is the date in format ('YYYY-MM-DD') when the order was shipped.
+
+Write a solution to report the customer_id and customer_name of customers who have spent at least $100 in each month of June and July 2020.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Customers table:
++--------------+-----------+-------------+
+| customer_id  | name      | country     |
++--------------+-----------+-------------+
+| 1            | Winston   | USA         |
+| 2            | Jonathan  | Peru        |
+| 3            | Moustafa  | Egypt       |
++--------------+-----------+-------------+
+Product table:
++--------------+-------------+-------------+
+| product_id   | description | price       |
++--------------+-------------+-------------+
+| 10           | LC Phone    | 300         |
+| 20           | LC T-Shirt  | 10          |
+| 30           | LC Book     | 45          |
+| 40           | LC Keychain | 2           |
++--------------+-------------+-------------+
+Orders table:
++--------------+-------------+-------------+-------------+-----------+
+| order_id     | customer_id | product_id  | order_date  | quantity  |
++--------------+-------------+-------------+-------------+-----------+
+| 1            | 1           | 10          | 2020-06-10  | 1         |
+| 2            | 1           | 20          | 2020-07-01  | 1         |
+| 3            | 1           | 30          | 2020-07-08  | 2         |
+| 4            | 2           | 10          | 2020-06-15  | 2         |
+| 5            | 2           | 40          | 2020-07-01  | 10        |
+| 6            | 3           | 20          | 2020-06-24  | 2         |
+| 7            | 3           | 30          | 2020-06-25  | 2         |
+| 9            | 3           | 30          | 2020-05-08  | 3         |
++--------------+-------------+-------------+-------------+-----------+
+Output: 
++--------------+------------+
+| customer_id  | name       |  
++--------------+------------+
+| 1            | Winston    |
++--------------+------------+
+Explanation: 
+Winston spent $300 (300 * 1) in June and $100 ( 10 * 1 + 45 * 2) in July 2020.
+Jonathan spent $600 (300 * 2) in June and $20 ( 2 * 10) in July 2020.
+Moustafa spent $110 (10 * 2 + 45 * 2) in June and $0 in July 2020.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS ORDERS;
+DROP TABLE IF EXISTS PRODUCT;
+DROP TABLE IF EXISTS CUSTOMERS;
+GO
+CREATE TABLE CUSTOMERS (
+    CUSTOMER_ID INT,
+    NAME VARCHAR(50),
+    COUNTRY VARCHAR(50)
+);
+GO
+CREATE TABLE PRODUCT (
+    PRODUCT_ID INT,
+    DESCRIPTION VARCHAR(100),
+    PRICE INT
+);
+GO
+CREATE TABLE ORDERS (
+    ORDER_ID INT,
+    CUSTOMER_ID INT,
+    PRODUCT_ID INT,
+    ORDER_DATE DATE,
+    QUANTITY INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO CUSTOMERS VALUES
+(1, 'Winston', 'USA'),
+(2, 'Jonathan', 'Peru'),
+(3, 'Moustafa', 'Egypt');
+GO
+INSERT INTO PRODUCT VALUES
+(10, 'LC Phone', 300),
+(20, 'LC T-Shirt', 10),
+(30, 'LC Book', 45),
+(40, 'LC Keychain', 2);
+GO
+INSERT INTO ORDERS VALUES
+(1, 1, 10, '2020-06-10', 1),
+(2, 1, 20, '2020-07-01', 1),
+(3, 1, 30, '2020-07-08', 2),
+(4, 2, 10, '2020-06-15', 2),
+(5, 2, 40, '2020-07-01', 10),
+(6, 3, 20, '2020-06-24', 2),
+(7, 3, 30, '2020-06-25', 2),
+(9, 3, 30, '2020-05-08', 3);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM CUSTOMERS ORDER BY CUSTOMER_ID;
+SELECT * FROM PRODUCT ORDER BY PRODUCT_ID;
+SELECT * FROM ORDERS ORDER BY ORDER_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT 
   C.CUSTOMER_ID, 
   C.NAME 
@@ -2198,11 +2348,92 @@ HAVING
   AND SUM(
     CASE WHEN MONTH(O.ORDER_DATE) = 7 THEN O.QUANTITY * P.PRICE ELSE 0 END
   ) >= 100;
-
 ```
 
 # [1517. Find Users With Valid E-Mails](https://leetcode.com/problems/find-users-with-valid-e-mails/)
+```
+Table: Users
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| user_id       | int     |
+| name          | varchar |
+| mail          | varchar |
++---------------+---------+
+user_id is the primary key (column with unique values) for this table.
+This table contains information of the users signed up in a website. Some e-mails are invalid.
+
+Write a solution to find the users who have valid emails.
+
+A valid e-mail has a prefix name and a domain where:
+
+The prefix name is a string that may contain letters (upper or lower case), digits, underscore '_', period '.', and/or dash '-'. The prefix name must start with a letter.
+The domain must be exactly '@leetcode.com' in lowercase.
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Users table:
++---------+-----------+-------------------------+
+| user_id | name      | mail                    |
++---------+-----------+-------------------------+
+| 1       | Winston   | winston@leetcode.com    |
+| 2       | Jonathan  | jonathanisgreat         |
+| 3       | Annabelle | bella-@leetcode.com     |
+| 4       | Sally     | sally.come@leetcode.com |
+| 5       | Marwan    | quarz#2020@leetcode.com |
+| 6       | David     | david69@gmail.com       |
+| 7       | Shapiro   | .shapo@leetcode.com     |
++---------+-----------+-------------------------+
+Output: 
++---------+-----------+-------------------------+
+| user_id | name      | mail                    |
++---------+-----------+-------------------------+
+| 1       | Winston   | winston@leetcode.com    |
+| 3       | Annabelle | bella-@leetcode.com     |
+| 4       | Sally     | sally.come@leetcode.com |
++---------+-----------+-------------------------+
+Explanation: 
+The mail of user 2 does not have a domain.
+The mail of user 5 has the # sign which is not allowed.
+The mail of user 6 does not have the leetcode domain.
+The mail of user 7 starts with a period.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS USERS;
+GO
+CREATE TABLE USERS (
+    USER_ID INT,
+    NAME VARCHAR(50),
+    MAIL VARCHAR(100)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO USERS VALUES
+(1, 'Winston', 'winston@leetcode.com'),
+(2, 'Jonathan', 'jonathanisgreat'),
+(3, 'Annabelle', 'bella-@leetcode.com'),
+(4, 'Sally', 'sally.come@leetcode.com'),
+(5, 'Marwan', 'quarz#2020@leetcode.com'),
+(6, 'David', 'david69@gmail.com'),
+(7, 'Shapiro', '.shapo@leetcode.com');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM USERS ORDER BY USER_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT 
     *
 FROM
@@ -2256,6 +2487,35 @@ Output:
 Explanation: Bob and George both have a condition that starts with DIAB1.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS PATIENTS;
+GO
+CREATE TABLE PATIENTS (
+    PATIENT_ID INT,
+    PATIENT_NAME VARCHAR(50),
+    CONDITIONS VARCHAR(255)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PATIENTS VALUES
+(1, 'Daniel', 'YFEV COUGH'),
+(2, 'Alice', ''),
+(3, 'Bob', 'DIAB100 MYOP'),
+(4, 'George', 'ACNE DIAB100'),
+(5, 'Alain', 'DIAB201');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PATIENTS ORDER BY PATIENT_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT *
 FROM PATIENTS
 WHERE
