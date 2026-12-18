@@ -1947,7 +1947,132 @@ ORDER BY 2 DESC, 1;
 ```
 
 # [1327. List the Products Ordered in a Period](https://leetcode.com/problems/list-the-products-ordered-in-a-period/)
+```
+Table: Products
++------------------+---------+
+| Column Name      | Type    |
++------------------+---------+
+| product_id       | int     |
+| product_name     | varchar |
+| product_category | varchar |
++------------------+---------+
+product_id is the primary key (column with unique values) for this table.
+This table contains data about the company's products.
+ 
+Table: Orders
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| product_id    | int     |
+| order_date    | date    |
+| unit          | int     |
++---------------+---------+
+This table may have duplicate rows.
+product_id is a foreign key (reference column) to the Products table.
+unit is the number of products ordered in order_date.
+
+Write a solution to get the names of products that have at least 100 units ordered in February 2020 and their amount.
+
+Return the result table in any order.
+
+The result format is in the following example.
+
+Example 1:
+
+Input: 
+Products table:
++-------------+-----------------------+------------------+
+| product_id  | product_name          | product_category |
++-------------+-----------------------+------------------+
+| 1           | Leetcode Solutions    | Book             |
+| 2           | Jewels of Stringology | Book             |
+| 3           | HP                    | Laptop           |
+| 4           | Lenovo                | Laptop           |
+| 5           | Leetcode Kit          | T-shirt          |
++-------------+-----------------------+------------------+
+Orders table:
++--------------+--------------+----------+
+| product_id   | order_date   | unit     |
++--------------+--------------+----------+
+| 1            | 2020-02-05   | 60       |
+| 1            | 2020-02-10   | 70       |
+| 2            | 2020-01-18   | 30       |
+| 2            | 2020-02-11   | 80       |
+| 3            | 2020-02-17   | 2        |
+| 3            | 2020-02-24   | 3        |
+| 4            | 2020-03-01   | 20       |
+| 4            | 2020-03-04   | 30       |
+| 4            | 2020-03-04   | 60       |
+| 5            | 2020-02-25   | 50       |
+| 5            | 2020-02-27   | 50       |
+| 5            | 2020-03-01   | 50       |
++--------------+--------------+----------+
+Output: 
++--------------------+---------+
+| product_name       | unit    |
++--------------------+---------+
+| Leetcode Solutions | 130     |
+| Leetcode Kit       | 100     |
++--------------------+---------+
+Explanation: 
+Products with product_id = 1 is ordered in February a total of (60 + 70) = 130.
+Products with product_id = 2 is ordered in February a total of 80.
+Products with product_id = 3 is ordered in February a total of (2 + 3) = 5.
+Products with product_id = 4 was not ordered in February 2020.
+Products with product_id = 5 is ordered in February a total of (50 + 50) = 100.
+```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS ORDERS;
+DROP TABLE IF EXISTS PRODUCTS;
+GO
+CREATE TABLE PRODUCTS (
+    PRODUCT_ID INT,
+    PRODUCT_NAME VARCHAR(100),
+    PRODUCT_CATEGORY VARCHAR(50)
+);
+GO
+CREATE TABLE ORDERS (
+    PRODUCT_ID INT,
+    ORDER_DATE DATE,
+    UNIT INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PRODUCTS VALUES
+(1, 'Leetcode Solutions', 'Book'),
+(2, 'Jewels of Stringology', 'Book'),
+(3, 'HP', 'Laptop'),
+(4, 'Lenovo', 'Laptop'),
+(5, 'Leetcode Kit', 'T-shirt');
+GO
+INSERT INTO ORDERS VALUES
+(1, '2020-02-05', 60),
+(1, '2020-02-10', 70),
+(2, '2020-01-18', 30),
+(2, '2020-02-11', 80),
+(3, '2020-02-17', 2),
+(3, '2020-02-24', 3),
+(4, '2020-03-01', 20),
+(4, '2020-03-04', 30),
+(4, '2020-03-04', 60),
+(5, '2020-02-25', 50),
+(5, '2020-02-27', 50),
+(5, '2020-03-01', 50);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PRODUCTS ORDER BY PRODUCT_ID;
+SELECT * FROM ORDERS ORDER BY PRODUCT_ID, ORDER_DATE;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
   P.PRODUCT_NAME,
   SUM(O.UNIT) AS UNIT
@@ -2021,6 +2146,52 @@ Result table:
 John, Daiana, Steve and Jasmine are enrolled in departments 14, 33, 74 and 77 respectively. department 14, 33, 74 and 77 doesn't exist in the Departments table.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS STUDENTS;
+DROP TABLE IF EXISTS DEPARTMENTS;
+GO
+CREATE TABLE DEPARTMENTS (
+    ID INT,
+    NAME VARCHAR(100)
+);
+GO
+CREATE TABLE STUDENTS (
+    ID INT,
+    NAME VARCHAR(50),
+    DEPARTMENT_ID INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO DEPARTMENTS VALUES
+(1, 'Electrical Engineering'),
+(7, 'Computer Engineering'),
+(13, 'Bussiness Administration');
+GO
+INSERT INTO STUDENTS VALUES
+(23, 'Alice', 1),
+(1, 'Bob', 7),
+(5, 'Jennifer', 13),
+(2, 'John', 14),
+(4, 'Jasmine', 77),
+(3, 'Steve', 74),
+(6, 'Luis', 1),
+(8, 'Jonathan', 7),
+(7, 'Daiana', 33),
+(11, 'Madelynn', 1);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM DEPARTMENTS ORDER BY ID;
+SELECT * FROM STUDENTS ORDER BY ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
   STUDENTS.ID,
   STUDENTS.NAME
@@ -2051,6 +2222,7 @@ Table: EmployeeUNI
 +---------------+---------+
 (id, unique_id) is the primary key (combination of columns with unique values) for this table.
 Each row of this table contains the id and the corresponding unique id of an employee in the company.
+
 Write a solution to show the unique ID of each user, If a user does not have a unique ID replace just show null.
 Return the result table in any order.
 
@@ -2093,6 +2265,46 @@ The unique ID of Winston is 3.
 The unique ID of Jonathan is 1.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS EMPLOYEEUNI;
+DROP TABLE IF EXISTS EMPLOYEES;
+GO
+CREATE TABLE EMPLOYEES (
+    ID INT,
+    NAME VARCHAR(50)
+);
+GO
+CREATE TABLE EMPLOYEEUNI (
+    ID INT,
+    UNIQUE_ID INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO EMPLOYEES VALUES
+(1, 'Alice'),
+(7, 'Bob'),
+(11, 'Meir'),
+(90, 'Winston'),
+(3, 'Jonathan');
+GO
+INSERT INTO EMPLOYEEUNI VALUES
+(3, 1),
+(11, 2),
+(90, 3);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM EMPLOYEES ORDER BY ID;
+SELECT * FROM EMPLOYEEUNI ORDER BY ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
   EU.UNIQUE_ID,
   E.NAME
