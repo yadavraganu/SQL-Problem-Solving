@@ -1819,20 +1819,76 @@ Average weather_state in Morocco in November is (25 + 27 + 31) / 3 = 27.667 so w
 We know nothing about the average weather_state in Spain in November so we do not include it in the result
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS WEATHER;
+DROP TABLE IF EXISTS COUNTRIES;
+GO
+CREATE TABLE COUNTRIES (
+    COUNTRY_ID INT,
+    COUNTRY_NAME VARCHAR(50)
+);
+GO
+CREATE TABLE WEATHER (
+    COUNTRY_ID INT,
+    WEATHER_STATE INT,
+    DAY DATE
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO COUNTRIES VALUES
+(2, 'USA'),
+(3, 'Australia'),
+(7, 'Peru'),
+(5, 'China'),
+(8, 'Morocco'),
+(9, 'Spain');
+GO
+INSERT INTO WEATHER VALUES
+(2, 15, '2019-11-01'),
+(2, 12, '2019-10-28'),
+(2, 12, '2019-10-27'),
+(3, -2, '2019-11-10'),
+(3, 0, '2019-11-11'),
+(3, 3, '2019-11-12'),
+(5, 16, '2019-11-07'),
+(5, 18, '2019-11-09'),
+(5, 21, '2019-11-23'),
+(7, 25, '2019-11-28'),
+(7, 22, '2019-12-01'),
+(7, 20, '2019-12-02'),
+(8, 25, '2019-11-05'),
+(8, 27, '2019-11-15'),
+(8, 31, '2019-11-25'),
+(9, 7, '2019-10-23'),
+(9, 3, '2019-12-23');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM COUNTRIES ORDER BY COUNTRY_ID;
+SELECT * FROM WEATHER ORDER BY COUNTRY_ID, DAY;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
   COUNTRY_NAME,
   (
     CASE
-      WHEN AVG(WEATHER.WEATHER_STATE * 1.0) <= 15.0 THEN 'COLD'
-      WHEN AVG(WEATHER.WEATHER_STATE * 1.0) >= 25.0 THEN 'HOT'
-      ELSE 'WARM'
+      WHEN AVG(W.WEATHER_STATE * 1.0) <= 15.0 THEN 'Cold'
+      WHEN AVG(W.WEATHER_STATE * 1.0) >= 25.0 THEN 'Hot'
+      ELSE 'Warm'
     END
   ) AS WEATHER_TYPE
-FROM COUNTRIES
-INNER JOIN WEATHER
-  USING (COUNTRY_ID)
+FROM COUNTRIES C 
+INNER JOIN WEATHER W
+  ON C.COUNTRY_ID = W.COUNTRY_ID
 WHERE DAY BETWEEN '2019-11-01' AND '2019-11-30'
-GROUP BY 1;
+GROUP BY COUNTRY_NAME;
 ```
 
 # [1303. Find the Team Size](https://leetcode.com/problems/find-the-team-size/)
@@ -1878,6 +1934,35 @@ Employees with Id 4 is part of a team with team_id = 7.
 Employees with Id 5,6 are part of a team with team_id = 9.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS EMPLOYEE;
+GO
+CREATE TABLE EMPLOYEE (
+    EMPLOYEE_ID INT,
+    TEAM_ID INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO EMPLOYEE VALUES
+(1, 8),
+(2, 8),
+(3, 8),
+(4, 7),
+(5, 9),
+(6, 9);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM EMPLOYEE ORDER BY EMPLOYEE_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
   EMPLOYEE_ID,
   COUNT(*) OVER(PARTITION BY TEAM_ID) AS TEAM_SIZE
@@ -1901,7 +1986,7 @@ The action column is an ENUM type of ('Clicked', 'Viewed', 'Ignored').
 A company is running Ads and wants to calculate the performance of each Ad.
 
 Performance of the Ad is measured using Click-Through Rate (CTR) where:
-![img.png](img.png)
+CTR = (Number of Clicks) / (Number of Clicks + Number of Views) * 100
 Write an SQL query to find the ctr of each Ad.
 Round ctr to 2 decimal points. Order the result table by ctr in descending order and by ad_id in ascending order in case of a tie.
 The query result format is in the following example:
@@ -1938,12 +2023,52 @@ Note that we don't care about Ignored Ads.
 Result table is ordered by the ctr. in case of a tie we order them by ad_id
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS ADS;
+GO
+CREATE TABLE ADS (
+    AD_ID INT,
+    USER_ID INT,
+    ACTION VARCHAR(20)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO ADS VALUES
+(1, 1, 'Clicked'),
+(2, 2, 'Clicked'),
+(3, 3, 'Viewed'),
+(5, 5, 'Ignored'),
+(1, 7, 'Ignored'),
+(2, 7, 'Viewed'),
+(3, 5, 'Clicked'),
+(1, 4, 'Viewed'),
+(2, 11, 'Viewed'),
+(1, 2, 'Clicked');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM ADS ORDER BY AD_ID, USER_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     AD_ID,
-    ROUND(IFNULL(SUM(ACTION = 'Clicked') / SUM(ACTION IN ('Clicked', 'Viewed')) * 100, 0), 2) AS CTR
+    ROUND(
+        ISNULL(
+            SUM(CASE WHEN ACTION = 'Clicked' THEN 1 ELSE 0 END) * 100.0
+            /
+            NULLIF(SUM(CASE WHEN ACTION IN ('Clicked', 'Viewed') THEN 1 ELSE 0 END),0),0),
+        2
+    ) AS CTR
 FROM ADS
-GROUP BY 1
-ORDER BY 2 DESC, 1;
+GROUP BY AD_ID
+ORDER BY CTR DESC, AD_ID;
 ```
 
 # [1327. List the Products Ordered in a Period](https://leetcode.com/problems/list-the-products-ordered-in-a-period/)
