@@ -1480,9 +1480,9 @@ parent_id is null for posts.
 parent_id for comments is sub_id for another post in the table.
  
 Write a solution to find the number of comments per post. The result table should contain post_id and its corresponding number_of_comments.
-The Submissions table may contain duplicate comments. You should count the number of unique comments per post.
-The Submissions table may contain duplicate posts. You should treat them as one post.
-The result table should be ordered by post_id in ascending order.
+- The Submissions table may contain duplicate comments. You should count the number of unique comments per post.
+- The Submissions table may contain duplicate posts. You should treat them as one post.
+- The result table should be ordered by post_id in ascending order.
 
 The result format is in the following example.
 Example 1:
@@ -1519,6 +1519,40 @@ The post with id 12 has no comments in the table.
 The comment with id 6 is a comment on a deleted post with id 7 so we ignored it.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS SUBMISSIONS;
+GO
+CREATE TABLE SUBMISSIONS (
+    SUB_ID INT,
+    PARENT_ID INT NULL
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO SUBMISSIONS VALUES
+(1, NULL),
+(2, NULL),
+(1, NULL),
+(12, NULL),
+(3, 1),
+(5, 2),
+(3, 1),
+(4, 1),
+(9, 1),
+(10, 2),
+(6, 7);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM SUBMISSIONS;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 WITH POSTS AS (
   SELECT 
     DISTINCT SUB_ID AS POST_ID 
@@ -1528,15 +1562,15 @@ WITH POSTS AS (
     PARENT_ID IS NULL
 ) 
 SELECT 
-  POSTS.POST_ID, 
-  COUNT(DISTINCT COMMENTS.SUB_ID) AS NUMBER_OF_COMMENTS 
+  P.POST_ID, 
+  COUNT(DISTINCT C.SUB_ID) AS NUMBER_OF_COMMENTS 
 FROM 
-  POSTS 
-  LEFT JOIN SUBMISSIONS AS COMMENTS ON (
-    POSTS.POST_ID = COMMENTS.PARENT_ID
+  POSTS P
+  LEFT JOIN SUBMISSIONS C ON (
+    P.POST_ID = C.PARENT_ID
   ) 
 GROUP BY 
-  1;
+  P.POST_ID;
 ```
 
 # [1251. Average Selling Price](https://leetcode.com/problems/average-selling-price/)
@@ -1603,6 +1637,49 @@ Average selling price for product 1 = ((100 * 5) + (15 * 20)) / 115 = 6.96
 Average selling price for product 2 = ((200 * 15) + (30 * 30)) / 230 = 16.96
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS UNITSSOLD;
+DROP TABLE IF EXISTS PRICES;
+GO
+CREATE TABLE PRICES (
+    PRODUCT_ID INT,
+    START_DATE DATE,
+    END_DATE DATE,
+    PRICE INT
+);
+GO
+CREATE TABLE UNITSSOLD (
+    PRODUCT_ID INT,
+    PURCHASE_DATE DATE,
+    UNITS INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PRICES VALUES
+(1, '2019-02-17', '2019-02-28', 5),
+(1, '2019-03-01', '2019-03-22', 20),
+(2, '2019-02-01', '2019-02-20', 15),
+(2, '2019-02-21', '2019-03-31', 30);
+GO
+INSERT INTO UNITSSOLD VALUES
+(1, '2019-02-25', 100),
+(1, '2019-03-01', 15),
+(2, '2019-02-10', 200),
+(2, '2019-03-22', 30);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PRICES ORDER BY PRODUCT_ID, START_DATE;
+SELECT * FROM UNITSSOLD ORDER BY PRODUCT_ID, PURCHASE_DATE;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT 
   P.PRODUCT_ID, 
   ISNULL(
@@ -1611,8 +1688,7 @@ SELECT
 FROM 
   PRICES P 
   LEFT JOIN UNITSSOLD U ON P.PRODUCT_ID = U.PRODUCT_ID 
-  AND U.PURCHASE_DATE BETWEEN P.START_DATE 
-  AND P.END_DATE 
+  AND U.PURCHASE_DATE BETWEEN P.START_DATE AND P.END_DATE 
 GROUP BY 
   P.PRODUCT_ID;
 ```
@@ -1715,20 +1791,78 @@ Alex did not attend any exams.
 John attended the Math exam 1 time, the Physics exam 1 time, and the Programming exam 1 time.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS EXAMINATIONS;
+DROP TABLE IF EXISTS SUBJECTS;
+DROP TABLE IF EXISTS STUDENTS;
+GO
+CREATE TABLE STUDENTS (
+    STUDENT_ID INT,
+    STUDENT_NAME VARCHAR(50)
+);
+GO
+CREATE TABLE SUBJECTS (
+    SUBJECT_NAME VARCHAR(50)
+);
+GO
+CREATE TABLE EXAMINATIONS (
+    STUDENT_ID INT,
+    SUBJECT_NAME VARCHAR(50)
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO STUDENTS VALUES
+(1, 'Alice'),
+(2, 'Bob'),
+(13, 'John'),
+(6, 'Alex');
+GO
+INSERT INTO SUBJECTS VALUES
+('Math'),
+('Physics'),
+('Programming');
+GO
+INSERT INTO EXAMINATIONS VALUES
+(1, 'Math'),
+(1, 'Physics'),
+(1, 'Programming'),
+(2, 'Programming'),
+(1, 'Physics'),
+(1, 'Math'),
+(13, 'Math'),
+(13, 'Programming'),
+(13, 'Physics'),
+(2, 'Math'),
+(1, 'Math');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM STUDENTS ORDER BY STUDENT_ID;
+SELECT * FROM SUBJECTS ORDER BY SUBJECT_NAME;
+SELECT * FROM EXAMINATIONS ORDER BY STUDENT_ID, SUBJECT_NAME;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT 
-  STUDENTS.STUDENT_ID, 
-  STUDENTS.STUDENT_NAME, 
-  SUBJECTS.SUBJECT_NAME, 
-  COUNT(EXAMINATIONS.STUDENT_ID) AS ATTENDED_EXAMS 
+  S.STUDENT_ID, 
+  S.STUDENT_NAME, 
+  SB.SUBJECT_NAME, 
+  COUNT(E.STUDENT_ID) AS ATTENDED_EXAMS 
 FROM 
-  STUDENTS CROSS 
-  JOIN SUBJECTS 
-  LEFT JOIN EXAMINATIONS ON (
-    STUDENTS.STUDENT_ID = EXAMINATIONS.STUDENT_ID 
-    AND SUBJECTS.SUBJECT_NAME = EXAMINATIONS.SUBJECT_NAME
+  STUDENTS S CROSS 
+  JOIN SUBJECTS SB
+  LEFT JOIN EXAMINATIONS E ON (
+    S.STUDENT_ID = E.STUDENT_ID 
+    AND SB.SUBJECT_NAME = E.SUBJECT_NAME
   ) 
 GROUP BY 
-  STUDENTS.STUDENT_ID, STUDENTS.STUDENT_NAME, SUBJECTS.SUBJECT_NAME 
+  S.STUDENT_ID, S.STUDENT_NAME, SB.SUBJECT_NAME 
 ORDER BY 
   1, 2, 3
 ```
