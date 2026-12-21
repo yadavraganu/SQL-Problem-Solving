@@ -10109,7 +10109,7 @@ FROM
 ORDER BY 
   6 DESC, 2 ASC
 ```
-# [3793. Find Books with No Available Copies](https://leetcode.com/problems/find-books-with-no-available-copies/)
+# [3793. Find Users with High Token Usage](https://leetcode.com/problems/find-users-with-high-token-usage/)
 ```
 Table: prompts
 +-------------+---------+
