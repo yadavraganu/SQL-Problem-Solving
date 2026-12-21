@@ -1458,8 +1458,39 @@ Cat queries quality equals ((2 / 5) + (3 / 3) + (4 / 7)) / 3 = 0.66
 Cat queries poor_ query_percentage is (1 / 3) * 100 = 33.33
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS QUERIES;
+GO
+CREATE TABLE QUERIES (
+    QUERY_NAME VARCHAR(50),
+    RESULT VARCHAR(100),
+    POSITION INT,
+    RATING INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO QUERIES VALUES
+('Dog', 'Golden Retriever', 1, 5),
+('Dog', 'German Shepherd', 2, 5),
+('Dog', 'Mule', 200, 1),
+('Cat', 'Shirazi', 5, 2),
+('Cat', 'Siamese', 3, 3),
+('Cat', 'Sphynx', 7, 4);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM QUERIES ORDER BY QUERY_NAME, POSITION;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT QUERY_NAME,
-       ROUND(SUM(RATING*1.0/POSITION)*1.0/COUNT(*),2) AS QUALITY,
+       ROUND(SUM(RATING*1.0/POSITION)/COUNT(*),2) AS QUALITY,
        ROUND(COUNT(CASE WHEN RATING<3 THEN 1 ELSE NULL END)*100.00/COUNT(*), 2) AS POOR_QUERY_PERCENTAGE 
 FROM QUERIES
 GROUP BY QUERY_NAME
@@ -10077,6 +10108,114 @@ FROM
   ) = 0 
 ORDER BY 
   6 DESC, 2 ASC
+```
+# [3793. Find Books with No Available Copies](https://leetcode.com/problems/find-books-with-no-available-copies/)
+```
+Table: prompts
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| user_id     | int     |
+| prompt      | varchar |
+| tokens      | int     |
++-------------+---------+
+(user_id, prompt) is the primary key (unique value) for this table.
+Each row represents a prompt submitted by a user to an AI system along with the number of tokens consumed.
+Write a solution to analyze AI prompt usage patterns based on the following requirements:
+
+- For each user, calculate the total number of prompts they have submitted.
+- For each user, calculate the average tokens used per prompt (Rounded to 2 decimal places).
+- Only include users who have submitted at least 3 prompts.
+- Only include users who have submitted at least one prompt with tokens greater than their own average token usage.
+
+Return the result table ordered by average tokens in descending order, and then by user_id in ascending order.
+
+The result format is in the following example.
+
+Example:
+
+Input:
+
+prompts table:
++---------+--------------------------+--------+
+| user_id | prompt                   | tokens |
++---------+--------------------------+--------+
+| 1       | Write a blog outline     | 120    |
+| 1       | Generate SQL query       | 80     |
+| 1       | Summarize an article     | 200    |
+| 2       | Create resume bullet     | 60     |
+| 2       | Improve LinkedIn bio     | 70     |
+| 3       | Explain neural networks  | 300    |
+| 3       | Generate interview Q&A   | 250    |
+| 3       | Write cover letter       | 180    |
+| 3       | Optimize Python code     | 220    |
++---------+--------------------------+--------+
+Output:
++---------+---------------+------------+
+| user_id | prompt_count  | avg_tokens |
++---------+---------------+------------+
+| 3       | 4             | 237.5      |
+| 1       | 3             | 133.33     |
++---------+---------------+------------+
+Explanation:
+
+User 1:
+- Total prompts = 3
+- Average tokens = (120 + 80 + 200) / 3 = 133.33
+- Has a prompt with 200 tokens, which is greater than the average
+- Included in the result
+User 2:
+- Total prompts = 2 (less than the required minimum)
+- Excluded from the result
+User 3:
+- Total prompts = 4
+- Average tokens = (300 + 250 + 180 + 220) / 4 = 237.5
+- Has prompts with 300 and 250 tokens, both greater than the average
+- Included in the result
+The Results table is ordered by avg_tokens in descending order, then by user_id in ascending order
+```
+```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS PROMPTS;
+GO
+CREATE TABLE PROMPTS (
+    USER_ID INT,
+    PROMPT VARCHAR(255),
+    TOKENS INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PROMPTS VALUES
+(1, 'Write a blog outline', 120),
+(1, 'Generate SQL query', 80),
+(1, 'Summarize an article', 200),
+(2, 'Create resume bullet', 60),
+(2, 'Improve LinkedIn bio', 70),
+(3, 'Explain neural networks', 300),
+(3, 'Generate interview Q&A', 250),
+(3, 'Write cover letter', 180),
+(3, 'Optimize Python code', 220);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PROMPTS ORDER BY USER_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
+SELECT 
+    USER_ID,
+    COUNT(*) AS PROMPT_COUNT, 
+    ROUND(AVG(TOKENS*1.0),2) AS AVG_TOKENS FROM PROMPTS
+GROUP BY USER_ID
+HAVING COUNT(*) >= 3
+AND MAX(TOKENS) > AVG(TOKENS)
+ORDER BY 3 DESC, 1
 ```
 
 # [511. Game Play Analysis I](https://leetcode.com/problems/game-play-analysis-i/)
