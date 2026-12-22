@@ -931,6 +931,35 @@ The most recent activity of Alice is Travel from 2020-02-24 to 2020-02-28, befor
 Bob only has one record, we just take that one.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLE
+*******************************************************************************/
+DROP TABLE IF EXISTS USERACTIVITY;
+GO
+CREATE TABLE USERACTIVITY (
+    USERNAME VARCHAR(50),
+    ACTIVITY VARCHAR(50),
+    STARTDATE DATE,
+    ENDDATE DATE
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO USERACTIVITY VALUES
+('Alice', 'Travel', '2020-02-12', '2020-02-20'),
+('Alice', 'Dancing', '2020-02-21', '2020-02-23'),
+('Alice', 'Travel', '2020-02-24', '2020-02-28'),
+('Bob', 'Travel', '2020-02-11', '2020-02-18');
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM USERACTIVITY ORDER BY USERNAME, STARTDATE;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 SELECT
     USERNAME,
     ACTIVITY,
@@ -940,19 +969,10 @@ FROM
 (
     SELECT
         *,
-        -- RANK ACTIVITIES PER USER BY STARTDATE (LATEST FIRST)
-        RANK() OVER (
-            PARTITION BY USERNAME
-            ORDER BY STARTDATE DESC
-        ) AS RK,
-
-        -- COUNT TOTAL ACTIVITIES PER USER
-        COUNT(USERNAME) OVER (
-            PARTITION BY USERNAME
-        ) AS CNT
+        RANK() OVER (PARTITION BY USERNAME ORDER BY STARTDATE DESC) AS RK,
+        COUNT(USERNAME) OVER (PARTITION BY USERNAME) AS CNT
     FROM USERACTIVITY
 ) AS A
--- GET SECOND LATEST ACTIVITY OR ONLY ACTIVITY IF USER HAS ONE
 WHERE A.RK = 2 OR A.CNT = 1;
 ```
 
