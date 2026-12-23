@@ -1041,6 +1041,46 @@ LC T-shirt was sold for the period of 2018-12-01 to 2020-01-01, and there are 31
 LC Keychain was sold for the period of 2019-12-01 to 2020-01-31, and there are 31, 31 days for years 2019 and 2020 respectively.
 ```
 ```sql
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS SALES;
+DROP TABLE IF EXISTS PRODUCT;
+GO
+CREATE TABLE PRODUCT (
+    PRODUCT_ID INT,
+    PRODUCT_NAME VARCHAR(50)
+);
+GO
+CREATE TABLE SALES (
+    PRODUCT_ID INT,
+    PERIOD_START DATE,
+    PERIOD_END DATE,
+    AVERAGE_DAILY_SALES INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO PRODUCT VALUES
+(1, 'LC Phone'),
+(2, 'LC T-Shirt'),
+(3, 'LC Keychain');
+GO
+INSERT INTO SALES VALUES
+(1, '2019-01-25', '2019-02-28', 100),
+(2, '2018-12-01', '2020-01-01', 10),
+(3, '2019-12-01', '2020-01-31', 1);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM PRODUCT ORDER BY PRODUCT_ID;
+SELECT * FROM SALES ORDER BY PRODUCT_ID, PERIOD_START;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 -- DEFINE CALENDAR YEARS WITH START AND END DATES
 WITH CALENDAR AS (
     SELECT '2018' AS YEAR, CAST('2018-01-01' AS DATE) AS START_DATE, CAST('2018-12-31' AS DATE) AS END_DATE
