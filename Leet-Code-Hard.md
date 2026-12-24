@@ -2063,17 +2063,55 @@ Task 2 was divided into 2 subtasks (1, 2). No subtask was executed successfully,
 Task 3 was divided into 4 subtasks (1, 2, 3, 4). All of the subtasks were executed successfully.
 ```
 ```sql
--- GENERATE ALL POSSIBLE (TASK_ID, SUBTASK_ID) COMBINATIONS
+/*******************************************************************************
+1. SETUP: CLEAN UP AND RECREATE TABLES
+*******************************************************************************/
+DROP TABLE IF EXISTS EXECUTED;
+DROP TABLE IF EXISTS TASKS;
+GO
+CREATE TABLE TASKS (
+    TASK_ID INT,
+    SUBTASKS_COUNT INT
+);
+GO
+CREATE TABLE EXECUTED (
+    TASK_ID INT,
+    SUBTASK_ID INT
+);
+GO
+/*******************************************************************************
+2. DATA ENTRY: INSERT SAMPLE DATA
+*******************************************************************************/
+INSERT INTO TASKS VALUES
+(1, 3),
+(2, 2),
+(3, 4);
+GO
+INSERT INTO EXECUTED VALUES
+(1, 2),
+(3, 1),
+(3, 2),
+(3, 3),
+(3, 4);
+GO
+/*******************************************************************************
+3. DISPLAY INPUT DATA
+*******************************************************************************/
+SELECT * FROM TASKS ORDER BY TASK_ID;
+SELECT * FROM EXECUTED ORDER BY TASK_ID, SUBTASK_ID;
+GO
+/*******************************************************************************
+4. Solution
+*******************************************************************************/
 WITH TASKTOSUBTASK AS (
     SELECT TASK_ID, 1 AS SUBTASK_ID
     FROM TASKS
     UNION ALL
-    SELECT TASK_ID, SUBTASK_ID + 1
-    FROM TASKTOSUBTASK
-    JOIN TASKS ON TASKTOSUBTASK.TASK_ID = TASKS.TASK_ID
+    SELECT TBT.TASK_ID, SUBTASK_ID + 1
+    FROM TASKTOSUBTASK TBT
+    JOIN TASKS T ON TBT.TASK_ID = T.TASK_ID
     WHERE SUBTASK_ID + 1 <= SUBTASKS_COUNT
 )
--- GET SUBTASKS THAT WERE NOT EXECUTED
 SELECT TASK_ID, SUBTASK_ID
 FROM TASKTOSUBTASK
 EXCEPT
